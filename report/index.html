@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>年终总结/述职报告生成器 · AI 一键写专业报告 | Annual Report Generator</title>
+<meta name="description" content="输入岗位和年度亮点，AI 一秒生成专业年终总结与述职报告：年度概览、核心业绩、重点项目、成长不足、来年规划，5 段结构完整。免费体验，中英双语。">
+<link rel="canonical" href="https://wishpool.xin/report/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"什么是述职报告生成器？","acceptedAnswer":{"@type":"Answer","text":"输入岗位、行业和年度工作亮点，AI 自动生成一份结构完整的年终总结/述职报告，含年度概览、核心业绩、重点项目、成长与不足、来年规划五部分。"}},
+{"@type":"Question","name":"生成的报告可以直接用吗？","acceptedAnswer":{"@type":"Answer","text":"可以直接使用，也可按实际情况微调。语言专业、结果导向，适合年终述职、晋升答辩、绩效考核等场景。"}},
+{"@type":"Question","name":"可以免费生成吗？","acceptedAnswer":{"@type":"Answer","text":"每人每天可免费生成 1 次完整报告，解锁后当日不限次。"}}]}
+</script>
+<style>
+:root{--gold:#b8860b;--ink:#26231c;--dim:#8c8574;--line:#e6dfcd;--bg:#f7f3e9;--card:#fffdf6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',Georgia,serif;background:var(--bg);color:var(--ink);max-width:560px;margin:0 auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
+.langbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:4px}
+.langbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.langbar button.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+h1{font-size:24px;font-weight:800;letter-spacing:1px}
+h1 .ai{color:var(--gold)}
+.sub{color:var(--dim);font-size:13px;margin:6px 0 16px;line-height:1.7}
+.social{font-size:12px;color:var(--gold);font-weight:600;margin:-8px 0 14px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(150,120,60,.07)}
+.lbl{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 8px}
+input,textarea,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fff;outline:none;margin-bottom:10px}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:none;height:88px;line-height:1.6}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;font-size:13px;background:#fff;cursor:pointer;transition:.15s;user-select:none}
+.chip.on{border-color:var(--gold);background:rgba(184,134,11,.09);color:var(--gold);font-weight:700}
+.go{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#c9992b,#8f6d0f);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:3px}
+.go:disabled{opacity:.5}
+.quota{font-size:12px;color:var(--dim);text-align:center;margin-top:9px}
+.err{background:#fdf3ef;border:1px solid #f0cab8;color:#a8502e;border-radius:11px;padding:11px 13px;font-size:13px;margin-top:10px;line-height:1.6;display:none}
+.report{border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:12px;background:#fffdf8}
+.report .rt{font-size:19px;font-weight:800;color:var(--gold);line-height:1.5;margin-bottom:16px;text-align:center;padding-bottom:14px;border-bottom:2px solid var(--gold)}
+.report .sec{margin-bottom:16px}
+.report .sec h3{font-size:15px;color:var(--gold);margin-bottom:7px;padding-left:10px;border-left:3px solid var(--gold)}
+.report .sec p{font-size:15px;line-height:1.95;color:#3a352b;text-align:justify}
+.copy{margin-top:8px;font-size:12px;color:var(--gold);border:1px solid var(--gold);background:none;border-radius:8px;padding:7px 16px;cursor:pointer;font-weight:600;width:100%}
+.copy:active{background:rgba(184,134,11,.1)}
+.lock{text-align:center;display:none}
+.lock b{color:var(--gold)}
+.urow{display:flex;gap:8px;margin-top:10px}
+.urow input{margin:0;flex:1;text-transform:uppercase}
+.urow button{padding:11px 18px;border:none;border-radius:11px;background:var(--gold);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.buynow{display:inline-block;margin:10px auto 6px;padding:11px 26px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:24px;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(231,76,60,.35)}
+footer{color:var(--dim);font-size:11px;text-align:center;margin-top:20px;line-height:1.8}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="langbar"><button id="lgZh" class="on">中文</button><button id="lgEn">English</button></div>
+<h1 id="t1">年终<span class="ai">总结</span>生成器</h1>
+<div class="sub" id="t2">输入岗位和年度亮点，AI 一秒写出专业述职报告。<br>年度概览·核心业绩·重点项目·成长不足·来年规划，直接能用。</div>
+<div class="social" id="social"></div>
+
+<div class="card">
+  <div class="lbl" id="l1">你的岗位 / 身份</div>
+  <input id="role" maxlength="30" placeholder="如：销售经理 / 产品经理 / 教师">
+  <div class="row2">
+    <div>
+      <div class="lbl" id="l2">行业</div>
+      <input id="industry" maxlength="20" placeholder="如：互联网 / 教育">
+    </div>
+    <div>
+      <div class="lbl" id="l4">报告风格</div>
+      <select id="tone"><option value="专业">专业稳重</option><option value="简洁">简洁干练</option><option value="激情">激情进取</option></select>
+    </div>
+  </div>
+  <div class="lbl" id="l3">你的年度亮点 / 业绩（越具体越好）</div>
+  <textarea id="highlights" maxlength="400" placeholder="如：年度目标完成128%，带队拿下3个大客户，搭建了客户管理系统，组织培训12场…"></textarea>
+  <button class="go" id="go">生 成 报 告</button>
+  <div class="quota" id="q"></div>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="outs"></div>
+
+<div class="card lock" id="lock">
+  <div class="lbl" style="text-align:center" id="lk1">免费次数已用完</div>
+  <p style="font-size:14px;line-height:1.9;text-align:center;color:var(--dim)" id="lk2">
+    每人每天免费 1 次。急用不限量？<br>
+    <a href="https://mbd.pub/o/bread/YZaWm51tZA==" target="_blank" rel="noopener" class="buynow" id="buylink">💳 在线购买 · 立即解锁</a><br>
+    <span style="font-size:12px">付款后页面自动显示解锁码，输入下方即享当日不限次</span>
+  </p>
+  <div class="urow">
+    <input id="ucode" maxlength="6" placeholder="输入解锁码">
+    <button id="uok">解锁</button>
+  </div>
+  <div class="err" id="uerr"></div>
+</div>
+
+<footer id="ft">
+  报告由 AI 生成，请按实际情况核对调整后使用。<br>
+  免费 1 次/天 · 解锁后当日不限次 · © wishpool.xin
+</footer>
+
+<script>
+const API='https://ai.hzjiance.cn';
+const qs=s=>document.querySelector(s);
+let lang='zh', toneIdx=0, unlocked=false, freeUsed=null;
+
+const I18N={
+ zh:{t1:'年终<span class="ai">总结</span>生成器',t2:'输入岗位和年度亮点，AI 一秒写出专业述职报告。<br>年度概览·核心业绩·重点项目·成长不足·来年规划，直接能用。',
+   l1:'你的岗位 / 身份',ph1:'如：销售经理 / 产品经理 / 教师',l2:'行业',ph2:'如：互联网 / 教育',l4:'报告风格',l3:'你的年度亮点 / 业绩（越具体越好）',ph3:'如：年度目标完成128%，带队拿下3个大客户，搭建了客户管理系统…',go:'生 成 报 告',
+   tones:['专业稳重','简洁干练','激情进取'],
+   q:(f,u)=>'今日免费 1 次 · '+(unlocked?'已解锁当日不限次':(f>0?'本次可用':u+' 次已用')),needRole:'请输入你的岗位/身份',
+   gen:'报 告 生 成 中…',copy:'复制全文',copied:'已复制 ✓',
+   lk1:'免费次数已用完',lk2:'<a href="https://mbd.pub/o/bread/YZaWm51tZA==" target="_blank" rel="noopener" class="buynow">💳 在线购买 · 立即解锁</a><br><span style="font-size:12px">付款后页面自动显示解锁码，输入下方即享当日不限次</span>',
+   ucode:'输入解锁码',uok:'解锁',soc:t=>'🔥 全站已生成 <b style="font-size:15px">'+t+'</b> 份报告',
+   errNet:'网络异常，请重试',errUnlock:'解锁成功！当日不限次 🎉'},
+ en:{t1:'Annual <span class="ai">Report</span> Generator',t2:'Enter your role and highlights — AI writes a professional annual report in seconds.<br>Overview, achievements, projects, growth, next-year plan. Ready to use.',
+   l1:'Your role / position',ph1:'e.g. Sales Manager / Product Manager',l2:'Industry',ph2:'e.g. Tech / Education',l4:'Tone',l3:'Your annual highlights (be specific)',ph3:'e.g. Exceeded sales target by 128%, closed 3 enterprise clients, built a CRM system…',go:'GENERATE REPORT',
+   tones:['Professional','Concise','Ambitious'],
+   q:(f,u)=>'1 free per day · '+(unlocked?'unlocked, unlimited today':(f>0?'available':u+' used')),needRole:'Please enter your role',
+   gen:'GENERATING REPORT…',copy:'Copy full report',copied:'Copied ✓',
+   lk1:'Free use is used up',lk2:'<a href="https://mbd.pub/o/bread/YZaWm51tZA==" target="_blank" rel="noopener" class="buynow">💳 Buy Now · Unlock</a><br><span style="font-size:12px">Unlock code shown after payment, enter below for unlimited access</span>',
+   ucode:'Enter unlock code',uok:'Unlock',soc:t=>'🔥 <b style="font-size:15px">'+t+'</b> reports generated so far',
+   errNet:'Network error, please retry',errUnlock:'Unlocked! Unlimited today 🎉'}
+};
+const T=()=>I18N[lang];
+function paint(){
+  const t=T();
+  qs('#t1').innerHTML=t.t1; qs('#t2').innerHTML=t.t2;
+  qs('#l1').textContent=t.l1; qs('#role').placeholder=t.ph1;
+  qs('#l2').textContent=t.l2; qs('#industry').placeholder=t.ph2;
+  qs('#l4').textContent=t.l4; qs('#l3').textContent=t.l3; qs('#highlights').placeholder=t.ph3;
+  qs('#go').textContent=qs('#go').disabled?t.gen:t.go;
+  document.documentElement.lang = lang==='en'?'en':'zh-CN';
+  const sel=qs('#tone'); sel.innerHTML='';
+  t.tones.forEach((o,i)=>{const op=document.createElement('option');op.value=o;op.textContent=o;sel.appendChild(op)});
+  sel.value=t.tones[toneIdx];
+  paintQ();
+}
+function paintQ(){
+  const t=T();
+  if(freeUsed!==null){ qs('#q').textContent=t.q(unlocked?'∞':Math.max(0,1-freeUsed),freeUsed); }
+  if(freeUsed!==null && !unlocked && freeUsed>=1){ qs('#lock').style.display='block'; }
+}
+function showErr(m){ const e=qs('#err'); e.textContent=m||''; e.style.display=m?'block':'none'; }
+qs('#lgZh').onclick=()=>{lang='zh';qs('#lgZh').classList.add('on');qs('#lgEn').classList.remove('on');paint()};
+qs('#lgEn').onclick=()=>{lang='en';qs('#lgEn').classList.add('on');qs('#lgZh').classList.remove('on');paint()};
+qs('#tone').onchange=e=>{ const t=T(); toneIdx=Math.max(0,t.tones.indexOf(e.target.value)); };
+
+async function api(path,opts={},tries=2){
+  for(let i=0;i<tries;i++){
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),opts.timeout||60000);
+    try{
+      const r=await fetch(API+path,{...opts,signal:ctl.signal});
+      clearTimeout(timer);
+      if(r.status>=500&&i<tries-1){ await new Promise(z=>setTimeout(z,1500)); continue; }
+      return r;
+    }catch(e){ clearTimeout(timer); if(i===tries-1) throw e; await new Promise(z=>setTimeout(z,1500)); }
+  }
+}
+fetch(API+'/report/stats').then(r=>r.json()).then(d=>{ if(d.total) qs('#social').innerHTML=T().soc(d.total); }).catch(()=>{});
+
+const UK='reportunlock_'+new Date().toISOString().slice(0,10);
+const savedCode=localStorage.getItem(UK);
+if(savedCode){ unlocked=true; }
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function renderReport(rep){
+  const box=qs('#outs'); box.innerHTML='';
+  const div=document.createElement('div'); div.className='report';
+  const secs=(rep.sections||[]).map(s=>'<div class="sec"><h3>'+esc(s.h||'')+'</h3><p>'+esc(s.body||'')+'</p></div>').join('');
+  div.innerHTML='<div class="rt">'+esc(rep.title||'')+'</div>'+secs+'<button class="copy">'+T().copy+'</button>';
+  const full=(rep.title||'')+'\n\n'+(rep.sections||[]).map(s=>'【'+(s.h||'')+'】\n'+(s.body||'')).join('\n\n');
+  div.querySelector('.copy').onclick=()=>{ navigator.clipboard.writeText(full).then(()=>{ div.querySelector('.copy').textContent=T().copied; setTimeout(()=>div.querySelector('.copy').textContent=T().copy,1500); }); };
+  box.appendChild(div);
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+qs('#go').onclick=async ()=>{
+  showErr('');
+  const role=qs('#role').value.trim();
+  if(!role){ showErr(T().needRole); return; }
+  if(freeUsed!==null && !unlocked && freeUsed>=1){ qs('#lock').style.display='block'; return; }
+  const b=qs('#go'); b.disabled=true; b.innerHTML='<span class="spin"></span> '+T().gen;
+  try{
+    const r=await api('/report',{method:'POST',headers:{'Content-Type':'application/json'},timeout:90000,
+      body:JSON.stringify({role,industry:qs('#industry').value.trim()||'通用',tone:qs('#tone').value,highlights:qs('#highlights').value.trim(),lang,unlockCode:savedCode||''})});
+    const d=await r.json();
+    if(!r.ok){ if(d.needUnlock){ paintQ(); qs('#lock').style.display='block'; } showErr(d.error||T().errNet); return; }
+    if(d.quota){ freeUsed=d.quota.used!=null?d.quota.used:(freeUsed===null?1:freeUsed+1); if(d.quota.unlocked) unlocked=true; }
+    renderReport(d.report); paintQ();
+    if(d.total) qs('#social').innerHTML=T().soc(d.total);
+  }catch(e){ showErr(T().errNet); }
+  finally{ b.disabled=false; b.textContent=T().go; }
+};
+qs('#uok').onclick=async ()=>{
+  const e=qs('#uerr'); e.style.display='none';
+  const code=qs('#ucode').value.trim().toUpperCase();
+  try{
+    const r=await api('/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const d=await r.json();
+    if(!r.ok){ e.textContent=d.error||'error'; e.style.display='block'; return; }
+    unlocked=true; localStorage.setItem(UK,code); e.textContent=T().errUnlock; e.style.display='block';
+    setTimeout(()=>{ qs('#lock').style.display='none'; },1200);
+  }catch(err){ e.textContent=T().errNet; e.style.display='block'; }
+};
+paint();
+</script>
+</body>
+</html>
