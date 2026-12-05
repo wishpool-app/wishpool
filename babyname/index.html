@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 宝宝取名生成器 · 诗词寓意好名推荐 | Baby Name Generator</title>
+<meta name="description" content="输入姓氏、性别和风格，AI 一秒生成 6 个好名字：含拼音、寓意解读、诗词出处、音律点评。古风诗意、现代简约、五行意象多种风格。免费体验，中英双语。">
+<link rel="canonical" href="https://wishpool.xin/babyname/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"AI 宝宝取名生成器是什么？","acceptedAnswer":{"@type":"Answer","text":"输入宝宝姓氏、性别和喜欢的风格，AI 自动生成 6 个好名字，每个名字附带拼音、寓意解读、诗词出处和音律点评，供取名参考。"}},
+{"@type":"Question","name":"生成的名字有出处吗？","acceptedAnswer":{"@type":"Answer","text":"名字寓意结合汉字本义与古典诗词典故，出处真实可查；无明确典故的会标注取自美好字义。取名仅供参考，最终请结合家庭意愿决定。"}},
+{"@type":"Question","name":"可以免费使用吗？","acceptedAnswer":{"@type":"Answer","text":"每人每天可免费生成 1 次，解锁后当日不限次。"}}]}
+</script>
+<style>
+:root{--rose:#c2657d;--rose2:#a8475f;--ink:#3a2b2f;--dim:#9a8189;--line:#f0e0e4;--bg:#fff8f9;--card:#fff;--gold:#c99a4b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',Georgia,serif;background:var(--bg);color:var(--ink);max-width:560px;margin:0 auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
+.langbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:4px}
+.langbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--dim)}
+.langbar button.on{border-color:var(--rose);color:var(--rose);font-weight:700}
+h1{font-size:24px;font-weight:800;letter-spacing:1px;text-align:center}
+h1 .ai{color:var(--rose)}
+.sub{color:var(--dim);font-size:13px;margin:8px 0 14px;line-height:1.7;text-align:center}
+.social{font-size:12px;color:var(--rose2);font-weight:600;margin:-6px 0 14px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px rgba(194,101,125,.08)}
+.lbl{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 8px}
+input,textarea,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:#fff;outline:none;margin-bottom:11px;color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--rose)}
+select{appearance:none;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%23c2657d' fill='none' stroke-width='1.5'/></svg>") no-repeat right 13px center;padding-right:34px}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 11px}
+.chip{padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;font-size:12px;background:#fff;cursor:pointer;transition:.15s;user-select:none;color:var(--dim)}
+.chip.on{border-color:var(--rose);background:rgba(194,101,125,.09);color:var(--rose);font-weight:700}
+.go{width:100%;padding:14px;border:none;border-radius:13px;background:linear-gradient(135deg,#d98199,#a8475f);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:3px}
+.go:disabled{opacity:.5}
+.quota{font-size:12px;color:var(--dim);text-align:center;margin-top:9px}
+.err{background:#fdf3ef;border:1px solid #f0cab8;color:#a8502e;border-radius:11px;padding:11px 13px;font-size:13px;margin-top:10px;line-height:1.6;display:none}
+.namecard{border:1.5px solid var(--line);border-radius:15px;padding:17px;margin-top:12px;background:linear-gradient(160deg,#fff,#fffafb)}
+.namecard .nh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.namecard .nn{font-size:25px;font-weight:800;color:var(--rose2);letter-spacing:2px}
+.namecard .np{font-size:13px;color:var(--gold);font-weight:600}
+.namecard .nr{font-size:11px;color:#fff;background:var(--rose);border-radius:999px;padding:2px 9px;margin-left:auto}
+.namecard .line{font-size:14px;line-height:1.85;color:#5a4a4f;margin-bottom:5px}
+.namecard .line b{color:var(--rose2);font-weight:700}
+.copy{margin-top:10px;font-size:12px;color:var(--rose2);border:1px solid var(--rose);background:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:600;width:100%;font-family:inherit}
+.copy:active{background:rgba(194,101,125,.1)}
+.lock{text-align:center;display:none}
+.lock .lbl{text-align:center;font-size:14px}
+.buynow{display:inline-block;margin:10px auto 6px;padding:12px 28px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:24px;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(231,76,60,.35)}
+.urow{display:flex;gap:8px;margin-top:10px}
+.urow input{margin:0;flex:1;text-transform:uppercase}
+.urow button{padding:11px 18px;border:none;border-radius:11px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+footer{color:var(--dim);font-size:11px;text-align:center;margin-top:20px;line-height:1.8}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="langbar"><button id="lgZh" class="on">中文</button><button id="lgEn">English</button></div>
+<h1 id="t1">AI <span class="ai">宝宝取名</span>生成器</h1>
+<div class="sub" id="t2">输入姓氏、性别和风格，AI 一秒生成 6 个好名字。<br>拼音·寓意·诗词出处·音律点评，每个都讲得清清楚楚。</div>
+<div class="social" id="social"></div>
+
+<div class="card">
+  <div class="lbl" id="l1">宝宝姓氏</div>
+  <input id="surname" maxlength="4" placeholder="如：林 / 王 / 欧阳">
+  <div class="row2">
+    <div>
+      <div class="lbl" id="l2">性别</div>
+      <select id="gender"><option value="female" id="gF">女宝</option><option value="male" id="gM">男宝</option><option value="any" id="gA">不限</option></select>
+    </div>
+    <div>
+      <div class="lbl" id="l4">风格偏好</div>
+      <select id="style"><option value="诗意古风" id="s1">诗意古风</option><option value="现代简约" id="s2">现代简约</option><option value="大气稳重" id="s3">大气稳重</option><option value="温婉清雅" id="s4">温婉清雅</option><option value="五行意象" id="s5">五行意象</option></select>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="lbl" id="l3">期望包含的字 / 寓意（选填）</div>
+  <input id="wish" maxlength="40" placeholder="如：带「water」意象、希望一生平安喜乐">
+  <button class="go" id="go">生 成 好 名</button>
+  <div class="quota" id="q"></div>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="outs"></div>
+
+<div class="card lock" id="lock">
+  <div class="lbl" id="lk1">免费次数已用完</div>
+  <div style="font-size:14px;line-height:1.9;color:var(--dim)" id="lk2">
+    每人每天免费 1 次。想多挑几个对比？<br>
+    <a href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank" rel="noopener" class="buynow" id="buylink">💳 在线购买 · 立即解锁</a><br>
+    <span style="font-size:12px">付款后页面自动显示解锁码，输入下方即享当日不限次</span>
+  </div>
+  <div class="urow">
+    <input id="ucode" maxlength="6" placeholder="输入解锁码">
+    <button id="uok">解锁</button>
+  </div>
+  <div class="err" id="uerr"></div>
+</div>
+
+<footer id="ft">
+  名字由 AI 生成，寓意与出处供参考，最终请结合家庭意愿决定。<br>
+  免费 1 次/天 · 解锁后当日不限次 · © wishpool.xin
+</footer>
+
+<script>
+const API='https://ai.hzjiance.cn';
+const qs=s=>document.querySelector(s);
+let lang='zh', unlocked=false, freeUsed=null, styleIdx=0;
+
+const I18N={
+ zh:{t1:'AI <span class="ai">宝宝取名</span>生成器',t2:'输入姓氏、性别和风格，AI 一秒生成 6 个好名字。<br>拼音·寓意·诗词出处·音律点评，每个都讲得清清楚楚。',
+   l1:'宝宝姓氏',ph1:'如：林 / 王 / 欧阳',l2:'性别',l4:'风格偏好',l3:'期望包含的字 / 寓意（选填）',ph3:'如：带水意象、希望一生平安喜乐',go:'生 成 好 名',
+   genders:['女宝','男宝','不限'],styles:['诗意古风','现代简约','大气稳重','温婉清雅','五行意象'],
+   chips:['带水意象','一生平安','聪明伶俐','温柔善良'],
+   q:(f,u)=>'今日免费 1 次 · '+(unlocked?'已解锁当日不限次':(f>0?'本次可用':u+' 次已用')),needSurname:'请输入宝宝姓氏',
+   gen:'好 名 生 成 中…',copy:'复制全部好名',copied:'已复制 ✓',label:{m:'寓意',s:'出处',t:'音律'},
+   lk1:'免费次数已用完',lk2:'<a href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank" rel="noopener" class="buynow">💳 在线购买 · 立即解锁</a><br><span style="font-size:12px">付款后页面自动显示解锁码，输入下方即享当日不限次</span>',
+   ucode:'输入解锁码',uok:'解锁',soc:t=>'🔥 全站已生成 <b style="font-size:15px">'+t+'</b> 组好名',
+   errNet:'网络异常，请重试',errUnlock:'解锁成功！当日不限次 🎉'},
+ en:{t1:'AI <span class="ai">Baby Name</span> Generator',t2:'Enter surname, gender and style — AI creates 6 beautiful names.<br>Pinyin, meaning, poetic source and phonetics, all explained.',
+   l1:'Baby surname',ph1:'e.g. Lin / Wang / Olivia',l2:'Gender',l4:'Style',l3:'Desired character / meaning (optional)',ph3:'e.g. water element, a life of peace and joy',go:'GENERATE NAMES',
+   genders:['Girl','Boy','Any'],styles:['Poetic classic','Modern simple','Grand & steady','Gentle elegant','Five elements'],
+   chips:['Water element','Peaceful life','Wise & bright','Gentle & kind'],
+   q:(f,u)=>'1 free per day · '+(unlocked?'unlocked, unlimited today':(f>0?'available':u+' used')),needSurname:'Please enter the surname',
+   gen:'GENERATING NAMES…',copy:'Copy all names',copied:'Copied ✓',label:{m:'Meaning',s:'Source',t:'Phonetics'},
+   lk1:'Free use is used up',lk2:'<a href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank" rel="noopener" class="buynow">💳 Buy Now · Unlock</a><br><span style="font-size:12px">Unlock code shown after payment, enter below for unlimited access</span>',
+   ucode:'Enter unlock code',uok:'Unlock',soc:t=>'🔥 <b style="font-size:15px">'+t+'</b> name sets generated so far',
+   errNet:'Network error, please retry',errUnlock:'Unlocked! Unlimited today 🎉'}
+};
+const T=()=>I18N[lang];
+function paint(){
+  const t=T();
+  qs('#t1').innerHTML=t.t1; qs('#t2').innerHTML=t.t2;
+  qs('#l1').textContent=t.l1; qs('#surname').placeholder=t.ph1;
+  qs('#l2').textContent=t.l2; qs('#l4').textContent=t.l4;
+  qs('#l3').textContent=t.l3; qs('#wish').placeholder=t.ph3;
+  qs('#go').textContent=qs('#go').disabled?t.gen:t.go;
+  document.documentElement.lang = lang==='en'?'en':'zh-CN';
+  const gs=qs('#gender'); [...gs.options].forEach((o,i)=>o.textContent=t.genders[i]);
+  const ss=qs('#style'); ss.innerHTML=''; t.styles.forEach((o,i)=>{const op=document.createElement('option');op.value=o;op.textContent=o;ss.appendChild(op)}); ss.value=t.styles[styleIdx];
+  const cw=qs('#chips'); cw.innerHTML=''; t.chips.forEach(c=>{const b=document.createElement('span');b.className='chip';b.textContent=c;b.onclick=()=>{const w=qs('#wish');w.value=w.value?w.value+'、'+c:c;};cw.appendChild(b)});
+  paintQ();
+}
+function paintQ(){
+  const t=T();
+  if(freeUsed!==null){ qs('#q').textContent=t.q(unlocked?'∞':Math.max(0,1-freeUsed),freeUsed); }
+  if(freeUsed!==null && !unlocked && freeUsed>=1){ qs('#lock').style.display='block'; }
+}
+function showErr(m){ const e=qs('#err'); e.textContent=m||''; e.style.display=m?'block':'none'; }
+qs('#lgZh').onclick=()=>{lang='zh';qs('#lgZh').classList.add('on');qs('#lgEn').classList.remove('on');paint()};
+qs('#lgEn').onclick=()=>{lang='en';qs('#lgEn').classList.add('on');qs('#lgZh').classList.remove('on');paint()};
+qs('#style').onchange=e=>{ const t=T(); styleIdx=Math.max(0,t.styles.indexOf(e.target.value)); };
+
+async function api(path,opts={},tries=2){
+  for(let i=0;i<tries;i++){
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),opts.timeout||60000);
+    try{
+      const r=await fetch(API+path,{...opts,signal:ctl.signal});
+      clearTimeout(timer);
+      if(r.status>=500&&i<tries-1){ await new Promise(z=>setTimeout(z,1500)); continue; }
+      return r;
+    }catch(e){ clearTimeout(timer); if(i===tries-1) throw e; await new Promise(z=>setTimeout(z,1500)); }
+  }
+}
+fetch(API+'/babyname/stats').then(r=>r.json()).then(d=>{ if(d.total) qs('#social').innerHTML=T().soc(d.total); }).catch(()=>{});
+
+const UK='babynameunlock_'+new Date().toISOString().slice(0,10);
+const savedCode=localStorage.getItem(UK);
+if(savedCode){ unlocked=true; }
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function renderNames(names){
+  const box=qs('#outs'); box.innerHTML=''; const t=T();
+  names.forEach((n,i)=>{
+    const div=document.createElement('div'); div.className='namecard';
+    div.innerHTML='<div class="nh"><span class="nn">'+esc(n.name||'')+'</span><span class="np">'+esc(n.pinyin||'')+'</span><span class="nr">'+(lang==='en'?'Name '+(i+1):'好名 '+(i+1))+'</span></div>'
+      +'<div class="line"><b>'+t.label.m+'：</b>'+esc(n.meaning||'')+'</div>'
+      +'<div class="line"><b>'+t.label.s+'：</b>'+esc(n.source||'')+'</div>'
+      +'<div class="line"><b>'+t.label.t+'：</b>'+esc(n.tone||'')+'</div>';
+    box.appendChild(div);
+  });
+  const allBox=document.createElement('div'); allBox.className='card';
+  const btn=document.createElement('button'); btn.className='copy'; btn.textContent=t.copy;
+  const full=names.map(n=>(n.name||'')+'（'+(n.pinyin||'')+'）\n'+t.label.m+'：'+(n.meaning||'')+'\n'+t.label.s+'：'+(n.source||'')+'\n'+t.label.t+'：'+(n.tone||'')).join('\n\n');
+  btn.onclick=()=>{ navigator.clipboard.writeText(full).then(()=>{ btn.textContent=t.copied; setTimeout(()=>btn.textContent=t.copy,1500); }); };
+  allBox.appendChild(btn); box.appendChild(allBox);
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+qs('#go').onclick=async ()=>{
+  showErr('');
+  const surname=qs('#surname').value.trim();
+  if(!surname){ showErr(T().needSurname); return; }
+  if(freeUsed!==null && !unlocked && freeUsed>=1){ qs('#lock').style.display='block'; return; }
+  const b=qs('#go'); b.disabled=true; b.innerHTML='<span class="spin"></span> '+T().gen;
+  try{
+    const r=await api('/babyname',{method:'POST',headers:{'Content-Type':'application/json'},timeout:120000,
+      body:JSON.stringify({surname,gender:qs('#gender').value,style:qs('#style').value,wish:qs('#wish').value.trim(),lang,unlockCode:savedCode||''})});
+    const d=await r.json();
+    if(!r.ok){ if(d.needUnlock){ paintQ(); qs('#lock').style.display='block'; } showErr(d.error||T().errNet); return; }
+    if(d.quota){ freeUsed=d.quota.used!=null?d.quota.used:(freeUsed===null?1:freeUsed+1); if(d.quota.unlocked) unlocked=true; }
+    renderNames(d.names); paintQ();
+    if(d.total) qs('#social').innerHTML=T().soc(d.total);
+  }catch(e){ showErr(T().errNet); }
+  finally{ b.disabled=false; b.textContent=T().go; }
+};
+qs('#uok').onclick=async ()=>{
+  const e=qs('#uerr'); e.style.display='none';
+  const code=qs('#ucode').value.trim().toUpperCase();
+  try{
+    const r=await api('/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const d=await r.json();
+    if(!r.ok){ e.textContent=d.error||'error'; e.style.display='block'; return; }
+    unlocked=true; localStorage.setItem(UK,code); e.textContent=T().errUnlock; e.style.display='block';
+    setTimeout(()=>{ qs('#lock').style.display='none'; },1200);
+  }catch(err){ e.textContent=T().errNet; e.style.display='block'; }
+};
+paint();
+</script>
+</body>
+</html>
