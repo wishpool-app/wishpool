@@ -137,7 +137,7 @@ html,body{height:100%;font-family:"Noto Serif SC","Songti SC",Georgia,serif;back
       <h2 id="uTitle">解锁完整故事</h2>
       <p id="uDesc">前 3 幕免费。解锁后可继续第 4–5 幕，并抵达真正的结局。</p>
       <div class="price">¥9.9 <small>一次解锁 · 永久可玩</small></div>
-      <a class="buy" id="buyBtn" href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank">购买解锁码 →</a>
+      <a class="buy" id="buyBtn" href="https://mbd.pub/o/bread/YZaXk5txbA==" target="_blank">购买解锁码 →</a>
       <div class="unlock-input">
         <input id="codeInput" placeholder="输入解锁码" maxlength="12" autocomplete="off">
       </div>
@@ -379,7 +379,7 @@ async function submitCode(){
   if(!code){msg.className='msg err';msg.textContent=L().wrongCode;return}
   msg.textContent='…';
   try{
-    const r=await fetch(API+'/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const r=await fetch(API+'/game/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
     const d=await r.json();
     if(d.ok){
       unlocked=true;try{localStorage.setItem(UNLOCK_KEY,'1')}catch(e){}
