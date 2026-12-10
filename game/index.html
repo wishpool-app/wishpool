@@ -363,7 +363,7 @@ function choose(h){
 }
 
 function showEnding(){
-  const list=ENDINGS[lang==='zh'?0:1];
+  const list=ENDINGS[lang]||ENDINGS.zh;
   let e=list[list.length-1];
   for(const x of list){if(heart>=x.min){e=x;break}}
   $('endScene').textContent=e.scene; $('endTitle').textContent=e.title; $('endText').textContent=e.text;
