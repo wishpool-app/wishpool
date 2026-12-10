@@ -295,7 +295,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({idx,heart}))}c
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show')}
 function setBg(n){document.querySelectorAll('.scene').forEach(b=>b.classList.remove('show'));$('bg'+n).classList.add('show')}
 
-function startGame(){idx=0;heart=0;unlocked=false;try{localStorage.removeItem(SAVE_KEY)}catch(e){};showScreen('play');showScene(idx)}
+function startGame(){idx=0;heart=0;try{unlocked=localStorage.getItem(UNLOCK_KEY)==='1'}catch(e){};try{localStorage.removeItem(SAVE_KEY)}catch(e){};showScreen('play');showScene(idx)}
 function continueGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));idx=s.idx||0;heart=s.heart||0}catch(e){idx=0;heart=0}showScreen('play');showScene(idx)}
 function restartGame(){startGame();$('ending').classList.remove('show')}
 function backToCover(){$('ending').classList.remove('show');showScreen('cover');init()}
