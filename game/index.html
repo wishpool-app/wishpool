@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>回家路 · 一段很长很长的回家路 | 互动绘本游戏</title>
+<meta name="description" content="一个治愈系互动绘本游戏。提着灯笼，带着小狐狸，走过竹林、鸟居、枫桥与山村，走完一段很长很长的回家路。你的每个选择，都会改变结局。">
+<meta name="keywords" content="绘本游戏,治愈游戏,互动故事,回家路,吉卜力,文字冒险,小狐狸">
+<meta property="og:title" content="回家路 · 互动绘本游戏">
+<meta property="og:description" content="提着灯笼，带着小狐狸，走完一段很长很长的回家路。你的选择会改变结局。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://wishpool.xin/game/images/scene1-torii.webp">
+<link rel="canonical" href="https://wishpool.xin/game/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--warm:#e8a760;--cream:#f5ead8;--ink:#3a2b20;--deep:#1a1410;--gold:#ffcf7a}
+html,body{height:100%;font-family:"Noto Serif SC","Songti SC",Georgia,serif;background:var(--deep);color:var(--cream);overflow:hidden}
+#app{position:fixed;inset:0;overflow:hidden}
+.scene{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;will-change:opacity}
+.scene.show{opacity:1}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,8,6,.28) 0%,transparent 30%,transparent 45%,rgba(10,8,6,.72) 100%)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:5}
+.screen.show{display:flex}
+/* 封面 */
+#cover{align-items:center;justify-content:center;text-align:center;padding:24px}
+#cover .inner{max-width:640px;animation:floatIn 1.6s ease both}
+@keyframes floatIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#cover h1{font-size:clamp(40px,9vw,80px);letter-spacing:.14em;color:var(--cream);text-shadow:0 4px 30px rgba(0,0,0,.7);font-weight:600;margin-bottom:6px}
+#cover .en{font-size:clamp(12px,2.6vw,18px);letter-spacing:.34em;color:var(--gold);opacity:.9;text-transform:uppercase;margin-bottom:38px}
+#cover .tagline{font-size:clamp(14px,3vw,19px);line-height:2;color:#f0e2cc;text-shadow:0 2px 12px rgba(0,0,0,.8);margin-bottom:44px}
+.btn{cursor:pointer;border:1.5px solid rgba(255,207,122,.7);background:rgba(26,20,16,.5);backdrop-filter:blur(6px);color:var(--gold);font-family:inherit;font-size:16px;letter-spacing:.1em;padding:15px 42px;border-radius:40px;transition:.25s;display:inline-block;margin:6px}
+.btn:hover{background:var(--gold);color:var(--deep);transform:translateY(-2px)}
+.btn.primary{background:var(--gold);color:var(--deep);font-weight:600}
+.btn.primary:hover{background:#ffe0a0}
+#cover .meta{position:absolute;bottom:26px;font-size:12px;letter-spacing:.15em;color:rgba(245,234,216,.55)}
+.langbtn{position:absolute;top:20px;right:20px;z-index:20;cursor:pointer;border:1px solid rgba(255,207,122,.5);background:rgba(26,20,16,.45);color:var(--gold);font-family:inherit;font-size:13px;padding:7px 15px;border-radius:20px;backdrop-filter:blur(6px)}
+/* 游戏HUD */
+#hud{position:absolute;top:0;left:0;right:0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;z-index:8;font-size:13px;letter-spacing:.08em}
+#hud .chapter{color:var(--gold)}
+#hud .heart{color:#ffb9a0}
+#progress{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--warm),var(--gold));width:0;transition:width .8s;z-index:9}
+/* 叙事框 */
+#story{margin-top:auto;padding:0 22px calc(30px + env(safe-area-inset-bottom));max-width:860px;width:100%;margin-left:auto;margin-right:auto;z-index:6}
+.narration{background:linear-gradient(135deg,rgba(20,15,11,.82),rgba(30,22,16,.72));backdrop-filter:blur(10px);border:1px solid rgba(255,207,122,.22);border-radius:18px;padding:24px 28px;min-height:130px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.narration .place{font-size:12px;letter-spacing:.28em;color:var(--gold);opacity:.8;margin-bottom:14px;text-transform:uppercase}
+#ntext{font-size:clamp(16px,3.4vw,21px);line-height:2.05;color:#f7ecda;min-height:84px;white-space:pre-wrap}
+#ntext.done{cursor:pointer}
+.continue{font-size:12px;color:var(--gold);opacity:.7;text-align:right;margin-top:8px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.choices{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.choice{cursor:pointer;text-align:left;border:1px solid rgba(255,207,122,.35);background:rgba(26,20,16,.6);backdrop-filter:blur(8px);color:var(--cream);font-family:inherit;font-size:15px;line-height:1.6;padding:14px 20px;border-radius:12px;transition:.22s}
+.choice:hover,.choice:focus{background:rgba(255,207,122,.16);border-color:var(--gold);transform:translateX(5px);outline:none}
+.choice .k{color:var(--gold);margin-right:10px;font-weight:600}
+/* 弹层 */
+.overlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,6,4,.82);backdrop-filter:blur(8px);padding:24px}
+.overlay.show{display:flex}
+.modal{max-width:520px;width:100%;background:linear-gradient(150deg,#241a12,#16100b);border:1px solid rgba(255,207,122,.3);border-radius:20px;padding:34px 30px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.modal h2{font-size:26px;color:var(--gold);margin-bottom:14px;letter-spacing:.08em}
+.modal p{font-size:15px;line-height:1.9;color:#e8d9c2;margin-bottom:22px}
+.modal .price{font-size:32px;color:var(--cream);font-weight:600;margin:10px 0}
+.modal .price small{font-size:15px;color:var(--gold);opacity:.8}
+.unlock-input{display:flex;gap:8px;margin:18px 0}
+.unlock-input input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,207,122,.35);border-radius:10px;padding:13px 16px;color:var(--cream);font-family:inherit;font-size:16px;letter-spacing:.12em;text-transform:uppercase}
+.unlock-input input:focus{outline:none;border-color:var(--gold)}
+.msg{font-size:13px;min-height:20px;margin-bottom:8px}
+.msg.err{color:#ff9b8a}.msg.ok{color:#a8e6a0}
+.modal .btn{margin:5px 4px}
+.modal .buy{display:block;text-decoration:none;font-size:14px;color:#1a1410;background:var(--gold);padding:14px;border-radius:30px;font-weight:600;margin:12px 0;transition:.2s}
+.modal .buy:hover{background:#ffe0a0}
+.modal .hint{font-size:12px;color:rgba(245,234,216,.55);line-height:1.7;margin-top:14px}
+/* 结局 */
+#ending .modal{max-width:600px}
+#ending .endtitle{font-size:30px;color:var(--gold);margin-bottom:6px}
+#ending .endscene{font-size:13px;letter-spacing:.2em;color:var(--warm);margin-bottom:18px}
+#ending .endtext{font-size:16px;line-height:2.1;color:#f0e2cc;white-space:pre-wrap;text-align:left;margin:18px 0}
+.stat{display:inline-flex;gap:18px;font-size:13px;color:var(--gold);margin:10px 0 20px}
+.restart{opacity:.7}
+/* 提示泡 */
+#toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:rgba(20,15,11,.92);border:1px solid rgba(255,207,122,.4);color:var(--cream);padding:12px 24px;border-radius:30px;font-size:14px;z-index:40;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){
+  .narration{padding:20px 20px;min-height:118px}
+  #ntext{font-size:16px;line-height:1.95}
+  .choice{font-size:14px;padding:13px 16px}
+  #cover h1{font-size:44px}
+  .modal{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 场景层 -->
+  <div class="scene" id="bg0" style="background-image:url('images/scene1-torii.webp')"></div>
+  <div class="scene" id="bg1" style="background-image:url('images/scene1-torii.webp')"></div>
+  <div class="scene" id="bg2" style="background-image:url('images/scene2-bamboo.webp')"></div>
+  <div class="scene" id="bg3" style="background-image:url('images/scene3-bridge.webp')"></div>
+  <div class="scene" id="bg4" style="background-image:url('images/scene4-village.webp')"></div>
+  <div class="scene" id="bg5" style="background-image:url('images/scene5-home.webp')"></div>
+
+  <div class="langbtn" onclick="toggleLang()">🌐 <span id="langLabel">EN</span></div>
+  <div id="progress"></div>
+
+  <!-- 封面 -->
+  <div class="screen show" id="cover">
+    <div class="inner">
+      <h1 id="cTitle">回家路</h1>
+      <div class="en" id="cEn">A Very Long Way Home</div>
+      <div class="tagline" id="cTag">提着灯笼，带着小狐狸，<br>走过竹林、鸟居与枫桥，<br>走完一段很长很长的回家路。<br>你的每个选择，都会改变结局。</div>
+      <div>
+        <button class="btn primary" id="startBtn" onclick="startGame()">开始旅程</button>
+        <button class="btn" id="contBtn" onclick="continueGame()" style="display:none">继续上次</button>
+      </div>
+    </div>
+    <div class="meta" id="cMeta">一个互动绘本游戏 · 5 幕 · 3 种结局</div>
+  </div>
+
+  <!-- 游戏 -->
+  <div class="screen" id="play">
+    <div id="hud">
+      <span class="chapter" id="chapter">序章</span>
+      <span class="heart" id="heart">心意 ♡ 0</span>
+    </div>
+    <div id="story">
+      <div class="narration">
+        <div class="place" id="place">竹林 · 黄昏</div>
+        <div id="ntext"></div>
+        <div class="continue" id="contHint" style="display:none">▼ 点击继续</div>
+      </div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+
+  <!-- 解锁弹层 -->
+  <div class="overlay" id="unlock">
+    <div class="modal">
+      <h2 id="uTitle">解锁完整故事</h2>
+      <p id="uDesc">前 3 幕免费。解锁后可继续第 4–5 幕，并抵达真正的结局。</p>
+      <div class="price">¥9.9 <small>一次解锁 · 永久可玩</small></div>
+      <a class="buy" id="buyBtn" href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank">购买解锁码 →</a>
+      <div class="unlock-input">
+        <input id="codeInput" placeholder="输入解锁码" maxlength="12" autocomplete="off">
+      </div>
+      <div class="msg" id="uMsg"></div>
+      <button class="btn primary" onclick="submitCode()">解锁</button>
+      <div class="hint" id="uHint">购买后获得解锁码，在此输入即可。虚拟商品，付款后即时交付。</div>
+    </div>
+  </div>
+
+  <!-- 结局弹层 -->
+  <div class="overlay" id="ending">
+    <div class="modal">
+      <div class="endscene" id="endScene">结局</div>
+      <div class="endtitle" id="endTitle">温暖的家</div>
+      <div class="endtext" id="endText"></div>
+      <div class="stat" id="endStat"></div>
+      <div>
+        <button class="btn primary" onclick="restartGame()">再走一次</button>
+        <button class="btn restart" onclick="backToCover()">回到封面</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+// ============ 数据 ============
+const API='https://ai.hzjiance.cn';
+const I18N={
+  zh:{
+    title:'回家路',en:'A Very Long Way Home',
+    tag:'提着灯笼，带着小狐狸，<br>走过竹林、鸟居与枫桥，<br>走完一段很长很长的回家路。<br>你的每个选择，都会改变结局。',
+    meta:'一个互动绘本游戏 · 5 幕 · 3 种结局',
+    start:'开始旅程',cont:'继续上次',chapter:'第 {n} 幕',prologue:'序章',
+    heart:'心意',unlock:'解锁完整故事',
+    uDesc:'前 3 幕免费。解锁后可继续第 4–5 幕，并抵达真正的结局。',
+    buy:'购买解锁码 →',uHint:'购买后获得解锁码，在此输入即可。虚拟商品，付款后即时交付。',
+    codePh:'输入解锁码',submit:'解锁',again:'再走一次',back:'回到封面',
+    toastUnlock:'已解锁，感谢支持完整故事 ♡',
+    wrongCode:'解锁码无效，请检查后重试',
+    needUnlock:'这一幕需要解锁码才能继续',
+    progressSaved:'进度已保存',
+  },
+  en:{
+    title:'The Way Home',en:'A Very Long Way Home',
+    tag:'With a lantern in hand and a little fox by your side,<br>through bamboo, torii gates and maple bridges —<br>walk a very long way home.<br>Every choice you make changes the ending.',
+    meta:'An interactive storybook game · 5 chapters · 3 endings',
+    start:'Begin the Journey',cont:'Continue',chapter:'Chapter {n}',prologue:'Prologue',
+    heart:'Warmth',unlock:'Unlock the Full Story',
+    uDesc:'First 3 chapters are free. Unlock to play chapters 4–5 and reach the true ending.',
+    buy:'Buy an unlock code →',uHint:'Get an unlock code after purchase and enter it above. Digital goods, delivered instantly.',
+    codePh:'Enter unlock code',submit:'Unlock',again:'Walk Again',back:'Back to Cover',
+    toastUnlock:'Unlocked! Thanks for supporting the full story ♡',
+    wrongCode:'Invalid code, please check and retry',
+    needUnlock:'This chapter requires an unlock code',
+    progressSaved:'Progress saved',
+  }
+};
+
+const SCENES=[
+  {
+    bg:'bg1', place:['竹林 · 黄昏','Bamboo Grove · Dusk'],
+    text:['天色渐晚，你提着一盏灯笼，踏上了回家的路。\n一只小狐狸不知何时跟了上来，歪着头看你。\n「你也想回家吗？」你轻声问。它轻轻摇了摇尾巴。',
+          'As dusk falls, you set off for home with a lantern in hand.\nA little fox appears beside you, tilting its head.\n"Do you want to go home too?" you whisper. It wags its tail.'],
+    q:['路边有只受伤的小鸟，你会——','A wounded bird lies on the path. You—'],
+    opts:[
+      {t:['停下来，小心地为它包扎','Stop and gently bandage its wing'],h:1},
+      {t:['摸摸狐狸，继续赶路','Pet the fox and keep walking'],h:0}
+    ]
+  },
+  {
+    bg:'bg2', place:['竹林深处 · 清晨','Deep Bamboo · Dawn'],
+    text:['一夜过去，晨光穿过竹叶洒下斑驳的光。\n小狐狸在前面蹦蹦跳跳，时不时回头等你。\n你笑了——原来这条路，也没那么孤单。',
+          'Morning light filters through bamboo after a long night.\nThe fox bounds ahead, turning back now and then to wait.\nYou smile — maybe this road isn\'t so lonely after all.'],
+    q:['口袋里只剩最后一块干粮，你——','Only one last scrap of food remains. You—'],
+    opts:[
+      {t:['掰一半分给小狐狸','Break it in half and share with the fox'],h:1},
+      {t:['自己吃掉，留着力气赶路','Eat it yourself to keep going'],h:0}
+    ]
+  },
+  {
+    bg:'bg3', place:['枫桥 · 夕阳','Maple Bridge · Sunset'],
+    text:['一座红桥横跨溪水，枫叶被夕阳染成金色。\n你站在桥上，看见远处的炊烟袅袅升起。\n那是家的方向。\n小狐狸蹲在你脚边，也静静望着远方。',
+          'A red bridge spans the stream, maples glowing gold in the sunset.\nFrom the bridge you see chimney smoke rising in the distance.\nThat is the way home.\nThe fox sits by your feet, gazing into the distance too.'],
+    q:['夕阳很美，你——','The sunset is beautiful. You—'],
+    opts:[
+      {t:['坐下来，陪狐狸看会儿落日','Sit and watch the sunset with the fox'],h:1},
+      {t:['天快黑了，加快脚步过桥','Night falls — hurry across the bridge'],h:0}
+    ]
+  },
+  {
+    bg:'bg4', place:['山村 · 暮色','Village · Twilight'],
+    text:['山村灯火渐次亮起，暖黄的光透过窗棂。\n你走进熟悉的山村，闻到各家饭菜的香气。\n小狐狸忽然停下脚步，像是有些犹豫。\n你蹲下来，对它说：「一起回家吧。」',
+          'Village lights flicker on, warm glow spilling from windows.\nYou walk into the familiar village, smells of dinner in the air.\nThe fox suddenly stops, hesitating.\nYou kneel and say, "Come home with me."'],
+    q:['它看着你，你——','It looks at you. You—'],
+    opts:[
+      {t:['伸出手，等它跟上','Hold out your hand and wait for it'],h:1},
+      {t:['独自向家门走去','Walk on toward your home alone'],h:0}
+    ]
+  },
+  {
+    bg:'bg5', place:['家 · 夜','Home · Night'],
+    text:['门开了。\n温暖的光扑面而来，有人喊着你的名字迎出来。\n你回头——小狐狸站在月光里，眼睛亮晶晶的。\n它摇了摇尾巴，朝你轻轻点了点头。\n这一刻，你终于明白：\n所谓回家，是有人一直在等你。',
+          'The door opens.\nWarm light floods out, someone calls your name.\nYou turn — the fox stands in the moonlight, eyes glinting.\nIt wags its tail and gives a small nod.\nIn that moment you finally understand:\nHome is where someone is always waiting.'],
+    q:['你——','You—'],
+    opts:[
+      {t:['转过身，把狐狸也迎进家门','Turn and welcome the fox in too'],h:1},
+      {t:['挥挥手，和它道别','Wave goodbye to it'],h:0}
+    ]
+  }
+];
+
+const ENDINGS={
+  zh:[
+    {min:5,scene:'真结局 · TRUE END',title:'温暖的家',text:'你推开门，小狐狸也跟着溜了进来，蜷在炉火边睡着了。\n家人笑着说：「还带了个朋友回来？」\n窗外萤火虫飞舞，屋里灯火可亲。\n原来最长的路，通向最暖的灯。\n\n——谢谢你，温柔地走完了这段路。'},
+    {min:3,scene:'普通结局 · END',title:'平安归家',text:'你终于到家了。\n家人迎出门来，接过你手里的灯笼。\n小狐狸在院门口停住，目送你进去，然后转身走进夜色。\n你有些不舍，却也安心。\n\n有些相遇，注定只能陪你走一段路。'},
+    {min:0,scene:'遗憾结局 · END',title:'独自的路',text:'你回到了家。\n门开了，灯光温暖，可你总觉得少了些什么。\n窗外的月光下，似乎有个小小的身影，一闪就不见了。\n你望着那片竹林，轻轻叹了口气。\n\n原来有些温暖，错过了就不会再来。'}
+  ],
+  en:[
+    {min:5,scene:'TRUE END',title:'A Warm Home',text:'You open the door and the fox slips in, curling up by the fire.\nYour family smiles: "Brought a friend home?"\nFireflies dance outside; the light inside is kind.\nThe longest road leads to the warmest light.\n\n— Thank you for walking this road so gently.'},
+    {min:3,scene:'END',title:'Safe at Home',text:'You are home at last.\nFamily comes out and takes the lantern from your hand.\nThe fox stops at the gate, watches you go in, then turns into the night.\nYou feel reluctant, yet at peace.\n\nSome meetings are only meant to last a little while.'},
+    {min:0,scene:'END',title:'The Lonely Road',text:'You are home.\nThe door opens to warm light, yet something feels missing.\nIn the moonlight outside, a small figure seems to flicker — then vanish.\nYou gaze at the bamboo and sigh softly.\n\nSome warmth, once missed, never returns.'}
+  ]
+};
+
+// ============ 状态 ============
+let lang='zh', idx=0, heart=0, unlocked=false, typing=false, typeTimer=null;
+const SAVE_KEY='wayhome_save_v1', UNLOCK_KEY='wayhome_unlocked_v1';
+const $=id=>document.getElementById(id);
+const L=()=>I18N[lang];
+
+function init(){
+  try{unlocked=localStorage.getItem(UNLOCK_KEY)==='1'}catch(e){}
+  const saved=localStorage.getItem(SAVE_KEY);
+  if(saved){ try{const s=JSON.parse(saved); if(s&&typeof s.idx==='number') $('contBtn').style.display='inline-block';}catch(e){} }
+  $('bg0').classList.add('show');
+  applyLang();
+}
+
+function applyLang(){
+  const t=L();
+  $('cTitle').textContent=t.title; $('cEn').textContent=t.en; $('cTag').innerHTML=t.tag;
+  $('cMeta').textContent=t.meta; $('startBtn').textContent=t.start; $('contBtn').textContent=t.cont;
+  $('langLabel').textContent=lang==='zh'?'EN':'中';
+  $('uTitle').textContent=t.unlock; $('uDesc').textContent=t.uDesc; $('buyBtn').textContent=t.buy;
+  $('uHint').textContent=t.uHint; $('codeInput').placeholder=t.codePh;
+  document.querySelector('.unlock-input + .msg + .btn').textContent=t.submit;
+  $('endStat').dataset.zh='心意'; $('endStat').dataset.en='Warmth';
+}
+function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();if($('play').classList.contains('show')&&$('ntext').dataset.raw){showSceneText(idx)}toast(lang==='zh'?'已切换中文':'Switched to English')}
+
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({idx,heart}))}catch(e){}}
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show')}
+function setBg(n){document.querySelectorAll('.scene').forEach(b=>b.classList.remove('show'));$('bg'+n).classList.add('show')}
+
+function startGame(){idx=0;heart=0;unlocked=false;try{localStorage.removeItem(SAVE_KEY)}catch(e){};showScreen('play');showScene(idx)}
+function continueGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));idx=s.idx||0;heart=s.heart||0}catch(e){idx=0;heart=0}showScreen('play');showScene(idx)}
+function restartGame(){startGame();$('ending').classList.remove('show')}
+function backToCover(){$('ending').classList.remove('show');showScreen('cover');init()}
+
+function showScene(i){
+  idx=i;
+  const s=SCENES[i], t=L();
+  setBg(parseInt(s.bg.replace('bg','')));
+  $('chapter').textContent=t.chapter.replace('{n}',i+1);
+  $('heart').textContent=t.heart+' '+(lang==='zh'?'♡':'♡')+' '+heart;
+  $('place').textContent=s.place[lang==='zh'?0:1];
+  $('progress').style.width=((i+1)/SCENES.length*100)+'%';
+  save();
+  showSceneText(i);
+}
+
+function showSceneText(i){
+  const s=SCENES[i];
+  $('ntext').dataset.raw=s.text[lang==='zh'?0:1];
+  $('choices').innerHTML='';
+  $('contHint').style.display='none';
+  typeText($('ntext').dataset.raw,()=>showChoices(i));
+}
+
+function typeText(text,onDone){
+  clearInterval(typeTimer);typing=true;
+  const el=$('ntext');el.textContent='';el.classList.remove('done');
+  let k=0;const speed=28;
+  typeTimer=setInterval(()=>{
+    el.textContent=text.slice(0,++k);
+    if(k>=text.length){clearInterval(typeTimer);typing=false;el.classList.add('done');$('contHint').style.display='block';onDone&&onDone()}
+  },speed);
+}
+$('ntext').addEventListener('click',()=>{
+  if(typing){clearInterval(typeTimer);typing=false;const el=$('ntext');el.textContent=el.dataset.raw;el.classList.add('done');$('contHint').style.display='block';const i=idx;if(pendingChoices){showChoices(i)}}
+});
+
+let pendingChoices=false;
+function showChoices(i){
+  pendingChoices=true;
+  const s=SCENES[i],t=L();
+  const box=$('choices');box.innerHTML='';
+  const q=document.createElement('div');q.style.cssText='font-size:13px;color:var(--gold);opacity:.85;margin-top:6px;letter-spacing:.06em';q.textContent=s.q[lang==='zh'?0:1];
+  box.appendChild(q);
+  s.opts.forEach((o,j)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML='<span class="k">'+(lang==='zh'?['A','B'][j]:['A','B'][j])+'</span>'+o.t[lang==='zh'?0:1];
+    b.onclick=()=>choose(o.h);
+    box.appendChild(b);
+  });
+}
+
+function choose(h){
+  heart+=h;pendingChoices=false;
+  $('choices').innerHTML='';
+  $('heart').textContent=L().heart+' ♡ '+heart;
+  save();
+  if(idx<SCENES.length-1){
+    // 第4幕(索引3)开始需要解锁
+    if(idx+1>=3 && !unlocked){$('unlock').classList.add('show');return}
+    setTimeout(()=>showScene(idx+1),400);
+  }else{
+    setTimeout(showEnding,500);
+  }
+}
+
+function showEnding(){
+  const list=ENDINGS[lang==='zh'?0:1];
+  let e=list[list.length-1];
+  for(const x of list){if(heart>=x.min){e=x;break}}
+  $('endScene').textContent=e.scene; $('endTitle').textContent=e.title; $('endText').textContent=e.text;
+  const wl=L().heart;
+  $('endStat').textContent=(lang==='zh'?'最终心意':'Final Warmth')+' ♡ '+heart+' / 5';
+  $('ending').classList.add('show');
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+}
+
+async function submitCode(){
+  const code=$('codeInput').value.trim().toUpperCase();
+  const msg=$('uMsg');msg.className='msg';
+  if(!code){msg.className='msg err';msg.textContent=L().wrongCode;return}
+  msg.textContent='…';
+  try{
+    const r=await fetch(API+'/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const d=await r.json();
+    if(d.ok){
+      unlocked=true;try{localStorage.setItem(UNLOCK_KEY,'1')}catch(e){}
+      $('unlock').classList.remove('show');toast(L().toastUnlock);
+      setTimeout(()=>showScene(idx+1),500);
+    }else{msg.className='msg err';msg.textContent=L().wrongCode}
+  }catch(e){msg.className='msg err';msg.textContent='网络错误，请稍后重试 / Network error, retry'}
+}
+
+function toast(text){const t=$('toast');t.textContent=text;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+init();
+</script>
+</body>
+</html>
