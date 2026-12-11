@@ -52,7 +52,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 .tile .char.red{color:#c0392b}.tile .char.green{color:#128a4a}.tile .char.blue{color:#1b5fa8}.tile .char.dark{color:#2b3a33}
 .tile .bird{font-size:27px;line-height:1}
 /* 宝箱 */
-#chest{position:absolute;top:210px;left:50%;transform:translateX(-50%);width:70px;height:64px;z-index:13;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:40px;filter:drop-shadow(0 0 12px rgba(255,215,106,.95)) drop-shadow(0 0 26px rgba(255,183,51,.7));animation:chestGlow 1.8s ease-in-out infinite}
+#chest{position:absolute;top:210px;left:50%;transform:translateX(-50%);width:70px;height:64px;z-index:45;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:40px;filter:drop-shadow(0 0 12px rgba(255,215,106,.95)) drop-shadow(0 0 26px rgba(255,183,51,.7));animation:chestGlow 1.8s ease-in-out infinite}
 @keyframes chestGlow{50%{filter:drop-shadow(0 0 18px rgba(255,215,106,1)) drop-shadow(0 0 36px rgba(255,183,51,.9));transform:translateX(-50%) scale(1.08)}}
 #chest::before{content:"";position:absolute;width:86px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.4),transparent 70%);animation:halo 2s ease-in-out infinite}
 @keyframes halo{50%{transform:scale(1.25);opacity:.6}}
@@ -228,8 +228,9 @@ function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();save()}
 
 // ============ 关卡生成 ============
 function genPositions(){
- const layers=level<=2?[{c:6,r:6,ox:0,oy:0},{c:5,r:5,ox:23,oy:30},{c:4,r:4,ox:46,oy:60},{c:3,r:3,ox:69,oy:90},{c:2,r:2,ox:92,oy:120}]
-   :[{c:7,r:7,ox:0,oy:0},{c:6,r:6,ox:23,oy:30},{c:5,r:5,ox:46,oy:60},{c:4,r:4,ox:69,oy:90},{c:3,r:3,ox:92,oy:120},{c:2,r:2,ox:115,oy:150}];
+ // 所有关卡基础层不超过6列，避免超出牌桌宽度；高关卡靠增加重叠层与缩小层偏移提升难度
+ const base=[{c:6,r:6,ox:0,oy:0},{c:5,r:5,ox:23,oy:30},{c:4,r:4,ox:46,oy:60},{c:3,r:3,ox:69,oy:90},{c:2,r:2,ox:92,oy:120}];
+ const layers=level<=2?base:[{c:6,r:6,ox:0,oy:0},{c:5,r:5,ox:20,oy:26},{c:5,r:5,ox:40,oy:52},{c:4,r:4,ox:60,oy:78},{c:3,r:3,ox:80,oy:104},{c:2,r:2,ox:100,oy:130}];
  const pos=[];
  layers.forEach((ly,li)=>{for(let r=0;r<ly.r;r++)for(let c=0;c<ly.c;c++)pos.push({x:ly.ox+c*(CW+GX),y:ly.oy+r*(CH+GY),layer:li})});
  return pos;
@@ -270,7 +271,7 @@ function renderBoard(){
  cards.forEach(c=>{
   if(c.removed||c.inSlot)return;
   const el=document.createElement('div');el.className='tile '+(isFree(c)?'free':'locked');
-  el.dataset.id=c.id;el.style.left=(c.x+offX)+'px';el.style.top=(c.y+offY)+'px';el.style.zIndex=c.layer*10+Math.floor(c.y/10);
+  el.dataset.id=c.id;el.style.left=(c.x+offX)+'px';el.style.top=(c.y+offY)+'px';el.style.zIndex=c.layer*6+Math.floor(c.y/100);
   el.innerHTML=tileHTML(TMAP[c.type]);
   el.onclick=()=>pick(c);
   b.appendChild(el);
