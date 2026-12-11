@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>麻将消消乐 · 三张配对离线版</title>
+<meta name="description" content="经典麻将消除游戏：点击未被压住的牌放入槽位，凑齐三张相同即可消除。多层叠放、道具助力、无需联网，随时接着玩。">
+<meta name="keywords" content="麻将消除,三张匹配,麻将消消乐,离线游戏,休闲游戏">
+<meta property="og:title" content="麻将消消乐 · 离线也能玩">
+<meta property="og:description" content="三张配对、多层叠放、道具助力，没网也能接着玩。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://wishpool.xin/icon-512.png">
+<link rel="canonical" href="https://wishpool.xin/mahjong/">
+<link rel="manifest" href="/mahjong/manifest.json">
+<meta name="theme-color" content="#0d3b2e">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--felt:#0d3b2e;--felt2:#07261d;--gold:#ffd76a;--gold2:#f7b733;--cream:#fff6dc}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#061b14}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#175942 0%,var(--felt) 45%,var(--felt2) 100%);overflow:hidden}
+#app::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px);pointer-events:none}
+#stage{position:relative;width:340px;height:600px;max-height:100vh;overflow:hidden}
+/* 顶部横幅 */
+#banner{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:20;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#5a3a08;font-size:12px;font-weight:800;letter-spacing:.5px;padding:7px 20px;border-radius:20px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
+#topbar{position:absolute;top:38px;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:15}
+.iconbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,215,106,.4);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:.2s}
+.iconbtn:active{transform:scale(.9);background:rgba(255,215,106,.25)}
+#score{font-size:26px;font-weight:900;letter-spacing:2px;color:var(--cream);text-shadow:0 2px 6px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#score small{display:block;font-size:9px;letter-spacing:3px;color:var(--gold);text-align:center;font-weight:600;margin-top:-2px}
+/* 槽位 */
+#slotArea{position:absolute;top:82px;left:50%;transform:translateX(-50%);z-index:14;display:flex;gap:3px;background:linear-gradient(180deg,#ffd968,#e8ab2f);padding:5px;border-radius:10px;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.5)}
+.slotcell{width:40px;height:52px;border-radius:6px;background:linear-gradient(180deg,#1d5c44,#124234);box-shadow:inset 0 2px 5px rgba(0,0,0,.55);position:relative}
+.slotcell .tile{position:absolute;left:0;top:0}
+/* 牌桌 */
+#board{position:absolute;top:148px;left:50%;transform:translateX(-50%);width:300px;height:400px;z-index:10}
+.tile{position:absolute;width:44px;height:58px;border-radius:6px;background:linear-gradient(160deg,#fffdf3 0%,#f3ead1 78%,#e6d8b4 100%);border:1px solid #c3b183;box-shadow:0 3px 0 #a08a56,0 5px 9px rgba(0,0,0,.55),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;cursor:pointer;transition:filter .15s,transform .12s;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:3px;border:1px solid rgba(160,138,86,.3);border-radius:4px;pointer-events:none}
+.tile.locked{filter:brightness(.6) saturate(.55);cursor:default}
+.tile.locked::after{content:"";position:absolute;inset:0;background:rgba(4,20,14,.28);border-radius:6px}
+.tile.free:hover{transform:translateY(-2px)}
+.tile:active{transform:translateY(1px)}
+.tile .wan-n{font-size:21px;color:#14563a;line-height:1;font-family:"Songti SC",serif}
+.tile .wan-c{font-size:17px;color:#c0392b;line-height:1;font-family:"Songti SC",serif}
+.tile .dotwrap{display:grid;grid-template-columns:repeat(3,8px);gap:1px;align-content:center;justify-content:center}
+.tile .dot{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 -1px 1px rgba(0,0,0,.3)}
+.tile .bamboo{display:flex;flex-direction:column;align-items:center;gap:1px}
+.tile .bar{width:7px;height:11px;border-radius:3px;background:linear-gradient(90deg,#1a7a4a,#38b06a);box-shadow:inset -1px 0 0 rgba(0,0,0,.2)}
+.tile .bar.red{background:linear-gradient(90deg,#b8251f,#e0493f)}
+.tile .bar.blue{background:linear-gradient(90deg,#1b5fa8,#3b8ede)}
+.tile .char{font-size:29px;font-family:"Songti SC",serif;line-height:1}
+.tile .char.red{color:#c0392b}.tile .char.green{color:#128a4a}.tile .char.blue{color:#1b5fa8}.tile .char.dark{color:#2b3a33}
+.tile .bird{font-size:27px;line-height:1}
+/* 宝箱 */
+#chest{position:absolute;top:210px;left:50%;transform:translateX(-50%);width:70px;height:64px;z-index:13;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:40px;filter:drop-shadow(0 0 12px rgba(255,215,106,.95)) drop-shadow(0 0 26px rgba(255,183,51,.7));animation:chestGlow 1.8s ease-in-out infinite}
+@keyframes chestGlow{50%{filter:drop-shadow(0 0 18px rgba(255,215,106,1)) drop-shadow(0 0 36px rgba(255,183,51,.9));transform:translateX(-50%) scale(1.08)}}
+#chest::before{content:"";position:absolute;width:86px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.4),transparent 70%);animation:halo 2s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.25);opacity:.6}}
+#chestLabel{position:absolute;top:268px;left:50%;transform:translateX(-50%);z-index:13;font-size:10px;color:var(--gold);background:rgba(6,27,20,.8);padding:2px 8px;border-radius:10px;white-space:nowrap}
+/* 底部 */
+#bottom{position:absolute;bottom:8px;left:0;right:0;z-index:15;display:flex;flex-direction:column;align-items:center;gap:8px}
+#offlineTag{font-size:10px;color:rgba(255,246,220,.7);letter-spacing:2px}
+#playOffline{font-size:22px;font-weight:900;letter-spacing:2px;color:transparent;-webkit-text-stroke:1.5px var(--gold);text-shadow:0 0 12px rgba(255,215,106,.5);cursor:pointer;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{-webkit-text-stroke-color:#fff3c4;text-shadow:0 0 20px rgba(255,215,106,.85)}}
+#props{position:absolute;bottom:74px;left:0;right:0;z-index:15;display:flex;justify-content:center;gap:10px}
+.prop{width:56px;background:rgba(6,27,20,.82);border:1px solid rgba(255,215,106,.45);border-radius:10px;color:var(--cream);font-size:10px;text-align:center;padding:5px 2px;cursor:pointer;transition:.2s;position:relative}
+.prop:active{transform:scale(.92)}
+.prop .pico{font-size:18px;display:block;line-height:1.2}
+.prop .pnum{position:absolute;top:-6px;right:-6px;background:var(--gold2);color:#3a2605;font-size:10px;font-weight:800;border-radius:10px;padding:1px 5px;min-width:16px}
+.prop.off{opacity:.4}
+/* 弹层 */
+.overlay{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(3,14,10,.85);backdrop-filter:blur(4px);padding:20px}
+.overlay.show{display:flex}
+.modal{width:100%;max-width:300px;background:linear-gradient(160deg,#164834,#0b2c20);border:2px solid var(--gold2);border-radius:18px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.modal h2{color:var(--gold);font-size:22px;margin-bottom:10px}
+.modal p{color:var(--cream);font-size:13px;line-height:1.8;margin-bottom:16px}
+.modal .big{font-size:34px;color:var(--gold);font-weight:900;margin:6px 0}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-top:9px;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#4a3006;box-shadow:0 4px 0 #b8801f}
+.btn.ghost{background:transparent;border:1px solid rgba(255,215,106,.5);color:var(--gold)}
+.inputrow{display:flex;gap:6px;margin:12px 0}
+.inputrow input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,215,106,.4);border-radius:8px;padding:10px 12px;color:var(--cream);font-family:inherit;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+.inputrow input:focus{outline:none;border-color:var(--gold)}
+.msg{font-size:12px;min-height:16px;margin-bottom:6px}
+.msg.err{color:#ff9a8a}.msg.ok{color:#9fe0a0}
+.buy{display:block;text-decoration:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#4a3006;font-weight:800;font-size:14px;padding:11px;border-radius:24px;margin-top:8px}
+.hint{font-size:10px;color:rgba(255,246,220,.55);line-height:1.6;margin-top:10px}
+.statline{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--gold);margin:10px 0}
+.lang{position:absolute;top:38px;right:54px;z-index:16;font-size:11px;color:var(--gold);background:rgba(6,27,20,.7);border:1px solid rgba(255,215,106,.4);padding:6px 9px;border-radius:12px;cursor:pointer}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);background:rgba(6,27,20,.94);border:2px solid var(--gold);color:var(--cream);padding:16px 26px;border-radius:16px;font-size:15px;font-weight:700;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:80%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(max-height:640px){#stage{transform:scale(.85)}}
+@media(max-height:540px){#stage{transform:scale(.72)}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+  <div id="banner">🎁 宝箱添惊喜 · 没网也能玩</div>
+  <div class="lang" onclick="toggleLang()">🌐 <span id="langL">EN</span></div>
+  <div id="topbar">
+    <div class="iconbtn" onclick="showHelp()">?</div>
+    <div id="score">0<small id="scoreL">SCORE</small></div>
+    <div class="iconbtn" onclick="showSettings()">⚙</div>
+  </div>
+  <div id="slotArea"></div>
+  <div id="board"></div>
+  <div id="chest" onclick="openChest()">🎁</div>
+  <div id="chestLabel">发光宝箱</div>
+  <div id="props">
+    <div class="prop" onclick="useProp('shuffle')"><span class="pico">🔀</span><span id="lblShuffle">洗牌</span><span class="pnum" id="nShuffle">2</span></div>
+    <div class="prop" onclick="useProp('undo')"><span class="pico">↩️</span><span id="lblUndo">撤回</span><span class="pnum" id="nUndo">2</span></div>
+    <div class="prop" onclick="useProp('remove')"><span class="pico">⬆️</span><span id="lblRemove">移出</span><span class="pnum" id="nRemove">1</span></div>
+  </div>
+  <div id="bottom">
+    <div id="offlineTag">支持离线 · SUPPORT OFFLINE</div>
+    <div id="playOffline" onclick="showOffline()">PLAY OFFLINE!</div>
+  </div>
+
+  <!-- 帮助 -->
+  <div class="overlay" id="help"><div class="modal">
+    <h2 id="hTitle">怎么玩</h2>
+    <p id="hText">点击上方没有被压住的牌，收进顶部槽位。<br>凑齐 <b>3 张相同的牌</b> 自动消除。<br>槽位放满 7 张就失败啦！<br>巧妙使用洗牌、撤回、移出道具。</p>
+    <button class="btn gold" onclick="hide('help')">知道了</button>
+  </div></div>
+
+  <!-- 设置 -->
+  <div class="overlay" id="settings"><div class="modal">
+    <h2 id="sTitle">设置</h2>
+    <div class="statline"><span id="sLevel">关卡 1</span><span id="sBest">最高 0</span></div>
+    <button class="btn gold" onclick="newGame();hide('settings')" id="sRestart">重新开始</button>
+    <button class="btn ghost" onclick="hide('settings')" id="sClose">关闭</button>
+  </div></div>
+
+  <!-- 宝箱 -->
+  <div class="overlay" id="chestModal"><div class="modal">
+    <h2>🎁 发光宝箱</h2>
+    <p id="cDesc">打开宝箱，随机获得道具！每关可免费开启一次。</p>
+    <div class="big" id="cReward">✨</div>
+    <button class="btn gold" id="cOpen" onclick="claimChest()">打开宝箱（免费）</button>
+    <button class="btn ghost" id="cBuyHint" onclick="hide('chestModal');showUnlock()">获取更多道具 →</button>
+  </div></div>
+
+  <!-- 失败 -->
+  <div class="overlay" id="fail"><div class="modal">
+    <h2 id="fTitle">槽位满了！</h2>
+    <p id="fDesc">没有可以消除的牌了。要复活吗？</p>
+    <div class="big" id="fScore">0</div>
+    <button class="btn gold" id="fRevive" onclick="revive()">复活继续（剩余 <span id="reviveN">1</span> 次）</button>
+    <button class="btn ghost" id="fRestart" onclick="newGame();hide('fail')">重新开始</button>
+    <button class="btn ghost" id="fBuy" onclick="hide('fail');showUnlock()">获取更多复活 →</button>
+  </div></div>
+
+  <!-- 通关 -->
+  <div class="overlay" id="win"><div class="modal">
+    <h2 id="wTitle">🎉 通关啦！</h2>
+    <p id="wDesc">太棒了，所有牌都消除了！</p>
+    <div class="big" id="wScore">0</div>
+    <button class="btn gold" id="wNext" onclick="nextLevel()">下一关 →</button>
+  </div></div>
+
+  <!-- 解锁道具 -->
+  <div class="overlay" id="unlock"><div class="modal">
+    <h2 id="uTitle">道具补给包</h2>
+    <p id="uDesc">复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用</p>
+    <div class="price big" style="font-size:28px">¥6.6</div>
+    <a class="buy" id="buyBtn" href="https://mbd.pub/o/bread/PLACEHOLDER" target="_blank">购买解锁码 →</a>
+    <div class="inputrow"><input id="codeInput" placeholder="输入解锁码" maxlength="12" autocomplete="off"></div>
+    <div class="msg" id="uMsg"></div>
+    <button class="btn gold" id="uSubmit" onclick="submitCode()">解锁</button>
+    <div class="hint" id="uHint">购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。</div>
+  </div></div>
+
+  <div id="toast"></div>
+</div>
+</div>
+
+<script>
+// ============ 牌面定义 ============
+const TYPES=[
+ {id:'w1',n:'一',c:'萬'},{id:'w2',n:'二',c:'萬'},{id:'w3',n:'三',c:'萬'},{id:'w4',n:'四',c:'萬'},{id:'w5',n:'五',c:'萬'},{id:'w6',n:'六',c:'萬'},{id:'w7',n:'七',c:'萬'},{id:'w8',n:'八',c:'萬'},{id:'w9',n:'九',c:'萬'},
+ {id:'b1',n:1},{id:'b2',n:2},{id:'b3',n:3},{id:'b4',n:4},{id:'b5',n:5},{id:'b6',n:6},{id:'b7',n:7},{id:'b8',n:8},{id:'b9',n:9},
+ {id:'d1',n:1},{id:'d2',n:2},{id:'d3',n:3},{id:'d4',n:4},{id:'d5',n:5},{id:'d6',n:6},{id:'d7',n:7},{id:'d8',n:8},{id:'d9',n:9},
+ {id:'red',ch:'中',col:'red'},{id:'green',ch:'發',col:'green'},{id:'white',ch:'白',col:'blue'},{id:'east',ch:'東',col:'dark'},{id:'south',ch:'南',col:'dark'},{id:'west',ch:'西',col:'dark'},{id:'north',ch:'北',col:'dark'}
+];
+const TMAP=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+const DOTCOLORS=['#1b5fa8','#c0392b','#128a4a','#e08a1e','#7d4bb8'];
+function tileHTML(t){
+  if(t.c) return `<span class="wan-n">${t.n}</span><span class="wan-c">${t.c}</span>`;
+  if(t.id[0]==='b'){
+    if(t.n===1) return `<span class="bird">🕊️</span>`;
+    let bars='';const cols=t.n<=3?1:2;const per=Math.ceil(t.n/cols);
+    for(let r=0;r<per;r++)bars+=`<span class="bar ${t.n===5?'red':(t.n===7?'blue':'')}"></span>`;
+    return `<span class="bamboo">${bars}</span>`;
+  }
+  if(t.id[0]==='d'){
+    let dots='';for(let i=0;i<t.n;i++)dots+=`<span class="dot" style="background:${DOTCOLORS[i%DOTCOLORS.length]}"></span>`;
+    return `<span class="dotwrap">${dots}</span>`;
+  }
+  return `<span class="char ${t.col||'dark'}">${t.ch}</span>`;
+}
+// ============ 状态 ============
+const API='https://ai.hzjiance.cn';
+const SAVE='mahjong_save_v1',PROPKEY='mahjong_props_v1';
+const CW=46,CH=60,GX=4,GY=2;
+let cards=[],slot=[],score=0,best=0,level=1,busy=false,lang='zh',revives=1,chestUsed=false;
+let props={shuffle:2,undo:2,remove:1,revive:1};
+const $=id=>document.getElementById(id);
+const I18N={
+ zh:{score:'分数',scoreL:'SCORE',help:'怎么玩',helpT:'点击上方没有被压住的牌，收进顶部槽位。凑齐 3 张相同的牌自动消除。槽位放满 7 张就失败啦！',settings:'设置',level:'关卡',best:'最高',restart:'重新开始',close:'关闭',chest:'发光宝箱',chestD:'打开宝箱，随机获得道具！每关可免费开启一次。',openChest:'打开宝箱（免费）',moreProps:'获取更多道具 →',fail:'槽位满了！',failD:'没有可以消除的牌了。要复活吗？',revive:'复活继续（剩余 {n} 次）',win:'🎉 通关啦！',winD:'太棒了，所有牌都消除了！',next:'下一关 →',uTitle:'道具补给包',uDesc:'复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用',buy:'购买解锁码 →',submit:'解锁',uHint:'购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。',shuffle:'洗牌',undo:'撤回',remove:'移出',offline:'支持离线 · SUPPORT OFFLINE',wrong:'解锁码无效，请检查后重试',noProp:'道具用完了，去宝箱看看吧',chestDone:'本关宝箱已开启',reward:'获得道具：',reviveUsed:'已复活，继续加油！',newBest:'新纪录！'},
+ en:{score:'Score',scoreL:'SCORE',help:'How to play',helpT:'Tap a tile that is not covered to send it to the slot. Match 3 identical tiles to clear them. Fill all 7 slots and you lose!',settings:'Settings',level:'Level',best:'Best',restart:'Restart',close:'Close',chest:'Glowing Chest',chestD:'Open the chest for random props! Once per level.',openChest:'Open chest (free)',moreProps:'Get more props →',fail:'Slots Full!',failD:'No matches left. Revive?',revive:'Revive ( {n} left )',win:'🎉 Level Clear!',winD:'Amazing! All tiles cleared.',next:'Next Level →',uTitle:'Power-up Pack',uDesc:'5 Revive + 5 Shuffle + 5 Remove<br>Unlock once, use forever',buy:'Buy unlock code →',submit:'Unlock',uHint:'Enter your code after purchase to get all props forever. Digital goods, delivered instantly.',shuffle:'Shuffle',undo:'Undo',remove:'Remove',offline:'Support Offline',wrong:'Invalid code, please retry',noProp:'No props left, check the chest',chestDone:'Chest already opened this level',reward:'Got props: ',reviveUsed:'Revived! Keep going!',newBest:'New record!'}
+};
+const L=()=>I18N[lang];
+function applyLang(){
+ const t=L();
+ $('scoreL').textContent=t.scoreL;$('hTitle').textContent=t.help;$('hText').innerHTML=t.helpT;
+ $('sTitle').textContent=t.settings;$('sRestart').textContent=t.restart;$('sClose').textContent=t.close;
+ $('cDesc').textContent=t.chestD;$('cOpen').textContent=t.openChest;$('cBuyHint').textContent=t.moreProps;
+ $('fTitle').textContent=t.fail;$('fDesc').textContent=t.failD;$('fRestart').textContent=t.restart;$('fBuy').textContent=t.moreProps;
+ $('wTitle').textContent=t.win;$('wDesc').textContent=t.winD;$('wNext').textContent=t.next;
+ $('uTitle').textContent=t.uTitle;$('uDesc').innerHTML=t.uDesc;$('buyBtn').textContent=t.buy;$('uSubmit').textContent=t.submit;$('uHint').textContent=t.uHint;
+ $('lblShuffle').textContent=t.shuffle;$('lblUndo').textContent=t.undo;$('lblRemove').textContent=t.remove;
+ $('offlineTag').textContent=t.offline;$('langL').textContent=lang==='zh'?'EN':'中';
+ updateUI();
+}
+function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();save()}
+
+// ============ 关卡生成 ============
+function genPositions(){
+ const layers=level<=2?[{c:6,r:6,ox:0,oy:0},{c:5,r:5,ox:23,oy:30},{c:4,r:4,ox:46,oy:60},{c:3,r:3,ox:69,oy:90},{c:2,r:2,ox:92,oy:120}]
+   :[{c:7,r:7,ox:0,oy:0},{c:6,r:6,ox:23,oy:30},{c:5,r:5,ox:46,oy:60},{c:4,r:4,ox:69,oy:90},{c:3,r:3,ox:92,oy:120},{c:2,r:2,ox:115,oy:150}];
+ const pos=[];
+ layers.forEach((ly,li)=>{for(let r=0;r<ly.r;r++)for(let c=0;c<ly.c;c++)pos.push({x:ly.ox+c*(CW+GX),y:ly.oy+r*(CH+GY),layer:li})});
+ return pos;
+}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(){
+ const pos=genPositions();const n=pos.length;
+ // 确保牌数是3的倍数
+ const use=pos.slice(0,Math.floor(n/3)*3);
+ const groups=use.length/3;
+ const pool=shuffleArr([...TYPES]).slice(0,Math.min(groups,TYPES.length));
+ const bag=[];for(let i=0;i<groups;i++){const t=pool[i%pool.length];for(let k=0;k<3;k++)bag.push(t.id)}
+ shuffleArr(bag);
+ cards=use.map((p,i)=>({id:'c'+i,type:bag[i],x:p.x,y:p.y,layer:p.layer,removed:false,inSlot:false}));
+ slot=[];revives=props.revive>0?1:0;chestUsed=false;busy=false;
+ // 重置每关道具计数展示（保留库存）
+ renderAll();save();hide('fail');hide('win');
+}
+function nextLevel(){level++;hide('win');newGame()}
+
+// ============ 可选判定 ============
+function isFree(card){
+ if(card.removed||card.inSlot)return false;
+ for(const o of cards){
+  if(o===card||o.removed||o.inSlot||o.layer<=card.layer)continue;
+  const ox=Math.max(0,Math.min(card.x+CW,o.x+CW)-Math.max(card.x,o.x));
+  const oy=Math.max(0,Math.min(card.y+CH,o.y+CH)-Math.max(card.y,o.y));
+  if(ox*oy>CW*CH*0.28)return false;
+ }
+ return true;
+}
+// ============ 渲染 ============
+function renderAll(){renderBoard();renderSlot();updateUI()}
+function renderBoard(){
+ const b=$('board');b.innerHTML='';
+ const maxX=Math.max(...cards.map(c=>c.x)),maxY=Math.max(...cards.map(c=>c.y));
+ const offX=(300-(maxX+CW))/2,offY=(400-(maxY+CH))/2;
+ cards.forEach(c=>{
+  if(c.removed||c.inSlot)return;
+  const el=document.createElement('div');el.className='tile '+(isFree(c)?'free':'locked');
+  el.dataset.id=c.id;el.style.left=(c.x+offX)+'px';el.style.top=(c.y+offY)+'px';el.style.zIndex=c.layer*10+Math.floor(c.y/10);
+  el.innerHTML=tileHTML(TMAP[c.type]);
+  el.onclick=()=>pick(c);
+  b.appendChild(el);
+ });
+}
+function slotCellEls(){return [...$('slotArea').children]}
+function renderSlot(){
+ const a=$('slotArea');a.innerHTML='';
+ for(let i=0;i<7;i++){
+  const cell=document.createElement('div');cell.className='slotcell';
+  if(slot[i]){
+   const c=slot[i];const el=document.createElement('div');el.className='tile';el.style.left='0';el.style.top='0';el.style.zIndex=i+1;
+   el.innerHTML=tileHTML(TMAP[c.type]);cell.appendChild(el);
+  }
+  a.appendChild(cell);
+ }
+}
+function updateUI(){
+ $('score').firstChild.nodeValue=String(score);
+ $('nShuffle').textContent=props.shuffle;$('nUndo').textContent=props.undo;$('nRemove').textContent=props.remove;
+ ['shuffle','undo','remove'].forEach(k=>$('n'+k[0].toUpperCase()+k.slice(1)).parentElement.classList.toggle('off',props[k]<=0));
+ $('sLevel').textContent=L().level+' '+level;$('sBest').textContent=L().best+' '+best;
+ $('reviveN').textContent=revives;
+}
+
+// ============ 操作 ============
+function pick(c){
+ if(busy||!isFree(c))return;
+ const target=slotCellEls()[slot.length];
+ if(target)fly(c,target);
+ busy=true;
+ setTimeout(()=>{
+  c.inSlot=true;slot.push(c);
+  const cnt=slot.filter(x=>x.type===c.type);
+  if(cnt.length>=3){
+   cnt.slice(0,3).forEach(x=>{x.removed=true;x.inSlot=false});
+   slot=slot.filter(x=>!cnt.slice(0,3).includes(x));
+   score+=100+(cnt.length===3?0:0);checkBest();
+   toast('✨ +100');
+  }
+  busy=false;
+  if(slot.length>=7){show('fail');$('fScore').textContent=score}
+  else if(cards.every(x=>x.removed)){show('win');$('wScore').textContent=score}
+  renderAll();save();
+ },200);
+}
+function fly(c,target){
+ const src=document.querySelector(`.tile[data-id="${c.id}"]`);if(!src||!target)return;
+ const a=src.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const f=document.createElement('div');f.className='tile';f.innerHTML=src.innerHTML;
+ f.style.cssText=`position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:9999;transition:all .2s ease;pointer-events:none`;
+ document.body.appendChild(f);
+ requestAnimationFrame(()=>{f.style.left=b.left+'px';f.style.top=b.top+'px';f.style.transform='scale(.82)';f.style.opacity='.85'});
+ setTimeout(()=>f.remove(),220);
+}
+function checkBest(){if(score>best){best=score;try{localStorage.setItem('mahjong_best',String(best))}catch(e){}}}
+function useProp(k){
+ if(busy)return;
+ if(props[k]<=0){toast(L().noProp);return}
+ if(k==='undo'){
+  if(!slot.length){toast('槽位为空 / Empty');return}
+  const c=slot.pop();c.inSlot=false;props.undo--;
+ }else if(k==='shuffle'){
+  const bag=shuffleArr(cards.filter(x=>!x.removed&&!x.inSlot).map(x=>x.type));
+  let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++]});props.shuffle--;
+ }else if(k==='remove'){
+  if(slot.length<3){toast('槽位不足3张');return}
+  const three=slot.splice(0,3);three.forEach(x=>{x.removed=true;x.inSlot=false});props.remove--;
+  score+=30;checkBest();
+ }
+ renderAll();save();toast('🔧 '+(L()[k]||'OK'));
+}
+function revive(){
+ if(revives<=0){toast(L().noProp);return}
+ revives--;props.revive=Math.max(0,props.revive-1);
+ const back=slot.splice(0);back.forEach(x=>x.inSlot=false);
+ hide('fail');renderAll();save();toast(L().reviveUsed);
+}
+function openChest(){
+ if(chestUsed){toast(L().chestDone);return}
+ show('chestModal');
+}
+function claimChest(){
+ chestUsed=true;hide('chestModal');
+ const gains=[];
+ ['shuffle','undo','remove','revive'].forEach(k=>{if(Math.random()>.35){props[k]++;gains.push(L()[k]||k)}});
+ if(!gains.length){props.shuffle++;gains.push(L().shuffle)}
+ if(props.revive>0)revives=1;
+ renderAll();save();
+ $('cReward').textContent=L().reward+gains.join('、');
+ toast('🎁 '+L().reward+gains.join('、'));
+}
+function showUnlock(){show('unlock')}
+async function submitCode(){
+ const code=$('codeInput').value.trim().toUpperCase();const m=$('uMsg');m.className='msg';
+ if(!code){m.className='msg err';m.textContent=L().wrong;return}
+ m.textContent='…';
+ try{
+  const r=await fetch(API+'/mj/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  const d=await r.json();
+  if(d.ok){
+   try{localStorage.setItem(PROPKEY,'1')}catch(e){}
+   props={shuffle:99,undo:99,remove:99,revive:99};revives=99;
+   hide('unlock');renderAll();save();toast('✅ 已解锁，道具永久 unlimited!');
+  }else{m.className='msg err';m.textContent=L().wrong}
+ }catch(e){m.className='msg err';m.textContent='网络错误 / Network error'}
+}
+
+// ============ 弹层工具 ============
+function show(id){$(id).classList.add('show')}
+function hide(id){$(id).classList.remove('show')}
+function showHelp(){show('help')}
+function showSettings(){updateUI();show('settings')}
+function showOffline(){toast(lang==='zh'?'已缓存，断网也能玩 ✅':'Cached, play offline ✅')}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1600)}
+
+// ============ 存档 ============
+function save(){
+ try{
+  localStorage.setItem(SAVE,JSON.stringify({cards,slot,score,level,lang,revives,chestUsed,props}));
+ }catch(e){}
+}
+function load(){
+ try{
+  const s=JSON.parse(localStorage.getItem(SAVE));
+  const paid=localStorage.getItem(PROPKEY)==='1';
+  if(paid)props={shuffle:99,undo:99,remove:99,revive:99};
+  if(s&&s.cards&&s.cards.length){cards=s.cards;slot=s.slot||[];score=s.score||0;level=s.level||1;lang=s.lang||'zh';revives=s.revives!=null?s.revives:1;chestUsed=!!s.chestUsed;if(!paid&&s.props)props=s.props;best=Math.max(best,score);return true}
+ }catch(e){}
+ return false;
+}
+
+// ============ 启动 ============
+(function init(){
+ try{best=parseInt(localStorage.getItem('mahjong_best')||'0',10)}catch(e){}
+ if(!load())newGame();
+ applyLang();renderAll();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/mahjong/sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
