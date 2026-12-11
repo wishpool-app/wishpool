@@ -52,9 +52,12 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 .tile .char.red{color:#c0392b}.tile .char.green{color:#128a4a}.tile .char.blue{color:#1b5fa8}.tile .char.dark{color:#2b3a33}
 .tile .bird{font-size:27px;line-height:1}
 /* 宝箱 */
-#chest{position:absolute;top:210px;left:50%;transform:translateX(-50%);width:70px;height:64px;z-index:45;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:40px;filter:drop-shadow(0 0 12px rgba(255,215,106,.95)) drop-shadow(0 0 26px rgba(255,183,51,.7));animation:chestGlow 1.8s ease-in-out infinite}
-@keyframes chestGlow{50%{filter:drop-shadow(0 0 18px rgba(255,215,106,1)) drop-shadow(0 0 36px rgba(255,183,51,.9));transform:translateX(-50%) scale(1.08)}}
-#chest::before{content:"";position:absolute;width:86px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.4),transparent 70%);animation:halo 2s ease-in-out infinite}
+#chest{position:absolute;top:206px;left:50%;transform:translateX(-50%);width:72px;height:66px;z-index:45;cursor:pointer;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 10px rgba(255,215,106,.9)) drop-shadow(0 0 22px rgba(255,183,51,.6));animation:chestGlow 1.8s ease-in-out infinite}
+@keyframes chestGlow{50%{filter:drop-shadow(0 0 16px rgba(255,215,106,1)) drop-shadow(0 0 34px rgba(255,183,51,.9));transform:translateX(-50%) scale(1.06)}}
+#chest::before{content:"";position:absolute;width:90px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,106,.35),transparent 70%);animation:halo 2s ease-in-out infinite}
+.chestbox{position:relative;width:52px;height:38px;background:linear-gradient(180deg,#ffd76a 0%,#f0a326 45%,#c97a12 100%);border:2px solid #fff0b8;border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.5)}
+.chestlid{position:absolute;top:-9px;left:-2px;right:-2px;height:16px;background:linear-gradient(180deg,#ffe488,#e8991f);border:2px solid #fff0b8;border-radius:8px 8px 3px 3px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+.chestlock{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:13px;height:15px;background:linear-gradient(180deg,#fff3c0,#e6a52a);border:1px solid #a86a0c;border-radius:3px;color:#7a4a06;font-size:11px;display:flex;align-items:center;justify-content:center}
 @keyframes halo{50%{transform:scale(1.25);opacity:.6}}
 #chestLabel{position:absolute;top:268px;left:50%;transform:translateX(-50%);z-index:13;font-size:10px;color:var(--gold);background:rgba(6,27,20,.8);padding:2px 8px;border-radius:10px;white-space:nowrap}
 /* 底部 */
@@ -106,7 +109,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
   </div>
   <div id="slotArea"></div>
   <div id="board"></div>
-  <div id="chest" onclick="openChest()">🎁</div>
+  <div id="chest" onclick="openChest()"><div class="chestbox"><div class="chestlid"></div><div class="chestlock">✦</div></div></div>
   <div id="chestLabel">发光宝箱</div>
   <div id="props">
     <div class="prop" onclick="useProp('shuffle')"><span class="pico">🔀</span><span id="lblShuffle">洗牌</span><span class="pnum" id="nShuffle">2</span></div>
