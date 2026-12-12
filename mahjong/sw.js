@@ -1,5 +1,5 @@
 // 麻将消消乐 Service Worker —— 离线可玩
-const CACHE='mahjong-v3';
+const CACHE='mahjong-v4';
 const ASSETS=[
   '/mahjong/',
   '/mahjong/index.html',

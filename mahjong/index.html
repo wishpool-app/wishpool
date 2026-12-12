@@ -403,7 +403,7 @@ function useProp(k){
   const c=slot.pop();c.inSlot=false;props.undo--;
  }else if(k==='shuffle'){
   const bag=shuffleArr(cards.filter(x=>!x.removed&&!x.inSlot).map(x=>x.type));
-  let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++])});props.shuffle--;
+  let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++]});props.shuffle--;
  }else if(k==='remove'){
   if(slot.length<3){toast('槽位不足3张');return}
   const three=slot.splice(0,3);three.forEach(x=>{x.removed=true;x.inSlot=false});props.remove--;
