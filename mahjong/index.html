@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>麻将消消乐 · 简单版（离线可玩）</title>
-<meta name="description" content="轻松版麻将消除：单层平铺、牌少好点、大牌面、8格槽位，凑齐三张相同即可消除。无需联网，随时接着玩。">
-<meta name="keywords" content="麻将消消乐,三张匹配,麻将消除,离线游戏,休闲游戏,简单">
+<title>麻将消消乐 · 简单版（离线可玩·带声音）</title>
+<meta name="description" content="轻松版麻将消除：单层平铺、牌少好点、大牌面、8格槽位，配精美音效与背景音乐，凑齐三张相同即可消除。无需联网，随时接着玩。">
+<meta name="keywords" content="麻将消消乐,三张匹配,麻将消除,离线游戏,休闲游戏,简单,音效">
 <meta property="og:title" content="麻将消消乐 · 简单版离线也能玩">
-<meta property="og:description" content="单层平铺、牌少好点、三张配对，没网也能接着玩。">
+<meta property="og:description" content="单层平铺、牌少好点、三张配对、带音效，没网也能接着玩。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://wishpool.xin/icon-512.png">
 <link rel="canonical" href="https://wishpool.xin/mahjong/">
@@ -26,6 +26,8 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 #topbar{position:absolute;top:38px;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:15}
 .iconbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,215,106,.4);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:.2s}
 .iconbtn:active{transform:scale(.9);background:rgba(255,215,106,.25)}
+#soundBtn{font-size:17px}
+#soundBtn.muted{opacity:.5}
 #score{font-size:26px;font-weight:900;letter-spacing:2px;color:var(--cream);text-shadow:0 2px 6px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
 #score small{display:block;font-size:9px;letter-spacing:3px;color:var(--gold);text-align:center;font-weight:600;margin-top:-2px}
 /* 槽位 */
@@ -82,7 +84,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 .buy{display:block;text-decoration:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#4a3006;font-weight:800;font-size:14px;padding:11px;border-radius:24px;margin-top:8px}
 .hint{font-size:10px;color:rgba(255,246,220,.55);line-height:1.6;margin-top:10px}
 .statline{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--gold);margin:10px 0}
-.lang{position:absolute;top:38px;right:54px;z-index:16;font-size:11px;color:var(--gold);background:rgba(6,27,20,.7);border:1px solid rgba(255,215,106,.4);padding:6px 9px;border-radius:12px;cursor:pointer}
+.lang{position:absolute;top:38px;left:54px;z-index:16;font-size:11px;color:var(--gold);background:rgba(6,27,20,.7);border:1px solid rgba(255,215,106,.4);padding:6px 9px;border-radius:12px;cursor:pointer}
 #toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);background:rgba(6,27,20,.94);border:2px solid var(--gold);color:var(--cream);padding:16px 26px;border-radius:16px;font-size:15px;font-weight:700;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:80%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media(max-height:640px){#stage{transform:scale(.85)}}
@@ -92,12 +94,15 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 <body>
 <div id="app">
 <div id="stage">
-  <div id="banner">🎁 简单好玩 · 没网也能玩</div>
+  <div id="banner">🎵 简单好玩 · 带声音离线玩</div>
   <div class="lang" onclick="toggleLang()">🌐 <span id="langL">EN</span></div>
   <div id="topbar">
     <div class="iconbtn" onclick="showHelp()">?</div>
     <div id="score">0<small id="scoreL">SCORE</small></div>
-    <div class="iconbtn" onclick="showSettings()">⚙</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="iconbtn" id="soundBtn" onclick="toggleSound()">🔊</div>
+      <div class="iconbtn" onclick="showSettings()">⚙</div>
+    </div>
   </div>
   <div id="slotArea"></div>
   <div id="board"></div>
@@ -126,6 +131,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
     <h2 id="sTitle">设置</h2>
     <div class="statline"><span id="sLevel">关卡 1</span><span id="sBest">最高 0</span></div>
     <button class="btn gold" onclick="newGame();hide('settings')" id="sRestart">重新开始</button>
+    <button class="btn ghost" id="sSound" onclick="toggleSound()">🔊 声音：开</button>
     <button class="btn ghost" onclick="hide('settings')" id="sClose">关闭</button>
   </div></div>
 
@@ -173,6 +179,70 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 </div>
 
 <script>
+// ============ 音效系统：WebAudio 实时合成，零音频文件、零成本 ============
+let AC=null,muted=false,bgmTimer=null,bgmStep=0;
+try{muted=localStorage.getItem('mahjong_mute')==='1'}catch(e){}
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC;
+}
+// 单个音符：带 ADSR 包络，避免爆音
+function tone(freq,dur,type='sine',vol=0.12,when=0,glide=0){
+  if(muted)return;const a=ac();if(!a)return;
+  const t=a.currentTime+when;
+  const o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+glide),t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+Math.min(0.02,dur/3));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(a.destination);
+  o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};
+  o.start(t);o.stop(t+dur+0.02);
+}
+// 短噪声：模拟麻将牌清脆碰撞
+function noise(dur=0.05,vol=0.06,cut=2000){
+  if(muted)return;const a=ac();if(!a)return;
+  const len=Math.max(1,Math.floor(a.sampleRate*dur));
+  const buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=a.createBufferSource();src.buffer=buf;
+  const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=cut;f.Q.value=1.2;
+  const g=a.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(a.destination);src.start();
+}
+const SFX={
+  pick(){noise(0.05,0.07,2200);tone(760,0.07,'triangle',0.085);tone(240,0.09,'sine',0.05)},
+  match(){[523,659,784].forEach((f,i)=>tone(f,0.3,'sine',0.13,i*0.065));[1047,1319].forEach((f,i)=>tone(f,0.22,'triangle',0.045,0.2+i*0.02))},
+  win(){[523,587,659,784,880,1047].forEach((f,i)=>{tone(f,0.32,'sine',0.13,i*0.1);tone(f/2,0.32,'triangle',0.045,i*0.1)});tone(1568,0.7,'sine',0.09,0.66)},
+  fail(){[392,330,262].forEach((f,i)=>tone(f,0.34,'triangle',0.1,i*0.11,-45))},
+  prop(){tone(720,0.1,'square',0.045);tone(1080,0.12,'sine',0.05,0.05)},
+  chest(){[659,784,988,1319].forEach((f,i)=>tone(f,0.26,'sine',0.11,i*0.075));tone(1760,0.55,'sine',0.075,0.33)},
+  unlock(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,0.3,'sine',0.12,i*0.095))},
+  click(){tone(520,0.05,'sine',0.05)}
+};
+// 轻柔五声音阶背景音乐（音量很低，不吵）
+const MELODY=[523,659,784,659,587,698,880,698,523,659,784,1047,880,784,659,587];
+function startBGM(){
+  if(bgmTimer)return;
+  bgmTimer=setInterval(()=>{
+    if(muted)return;
+    const a=ac();if(!a||a.state!=='running')return;
+    const f=MELODY[bgmStep%MELODY.length];
+    tone(f,0.26,'sine',0.028);
+    if(bgmStep%2===0)tone(f/2,0.32,'triangle',0.015);
+    bgmStep++;
+  },320);
+}
+function toggleSound(){
+  muted=!muted;
+  try{localStorage.setItem('mahjong_mute',muted?'1':'0')}catch(e){}
+  applyLang();
+  if(!muted){ac();SFX.pick()}
+  toast(muted?'🔇 已静音':'🔊 声音已开启');
+}
+
 // ============ 牌面定义 ============
 const TYPES=[
  {id:'w1',n:'一',c:'萬'},{id:'w2',n:'二',c:'萬'},{id:'w3',n:'三',c:'萬'},{id:'w4',n:'四',c:'萬'},{id:'w5',n:'五',c:'萬'},{id:'w6',n:'六',c:'萬'},{id:'w7',n:'七',c:'萬'},{id:'w8',n:'八',c:'萬'},{id:'w9',n:'九',c:'萬'},
@@ -205,28 +275,30 @@ let cards=[],slot=[],score=0,best=0,level=1,busy=false,lang='zh',revives=1,chest
 let props={shuffle:2,undo:2,remove:1,revive:1};
 const $=id=>document.getElementById(id);
 const I18N={
- zh:{score:'分数',scoreL:'SCORE',help:'怎么玩',helpT:'点桌面的牌收进上方槽位，凑齐 3 张相同的牌自动消除。消完全部牌就通关，很轻松！',chestMini:'宝箱',settings:'设置',level:'关卡',best:'最高',restart:'重新开始',close:'关闭',chest:'宝箱',chestD:'打开宝箱，随机获得道具！每关可免费开启一次。',openChest:'打开宝箱（免费）',moreProps:'获取更多道具 →',fail:'槽位满了！',failD:'没有可以消除的牌了。要复活吗？',revive:'复活继续（剩余 {n} 次）',win:'🎉 通关啦！',winD:'太棒了，所有牌都消除了！',next:'下一关 →',uTitle:'道具补给包',uDesc:'复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用',buy:'购买解锁码 →',submit:'解锁',uHint:'购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。',shuffle:'洗牌',undo:'撤回',remove:'移出',offline:'支持离线 · SUPPORT OFFLINE',wrong:'解锁码无效，请检查后重试',noProp:'道具用完了，去宝箱看看吧',chestDone:'本关宝箱已开启',reward:'获得道具：',reviveUsed:'已复活，继续加油！',newBest:'新纪录！'},
- en:{score:'Score',scoreL:'SCORE',help:'How to play',helpT:'Tap tiles into the slot. Match 3 identical tiles to clear them. Clear them all to win!',chestMini:'Chest',settings:'Settings',level:'Level',best:'Best',restart:'Restart',close:'Close',chest:'Chest',chestD:'Open the chest for random props! Once per level.',openChest:'Open chest (free)',moreProps:'Get more props →',fail:'Slots Full!',failD:'No matches left. Revive?',revive:'Revive ( {n} left )',win:'🎉 Level Clear!',winD:'Amazing! All tiles cleared.',next:'Next Level →',uTitle:'Power-up Pack',uDesc:'5 Revive + 5 Shuffle + 5 Remove<br>Unlock once, use forever',buy:'Buy unlock code →',submit:'Unlock',uHint:'Enter your code after purchase to get all props forever. Digital goods, delivered instantly.',shuffle:'Shuffle',undo:'Undo',remove:'Remove',offline:'Support Offline',wrong:'Invalid code, please retry',noProp:'No props left, check the chest',chestDone:'Chest already opened this level',reward:'Got props: ',reviveUsed:'Revived! Keep going!',newBest:'New record!'}
+ zh:{score:'分数',scoreL:'SCORE',help:'怎么玩',helpT:'点桌面的牌收进上方槽位，凑齐 3 张相同的牌自动消除。消完全部牌就通关，很轻松！',chestMini:'宝箱',settings:'设置',level:'关卡',best:'最高',restart:'重新开始',close:'关闭',soundOn:'🔊 声音：开',soundOff:'🔇 声音：关',chest:'宝箱',chestD:'打开宝箱，随机获得道具！每关可免费开启一次。',openChest:'打开宝箱（免费）',moreProps:'获取更多道具 →',fail:'槽位满了！',failD:'没有可以消除的牌了。要复活吗？',revive:'复活继续（剩余 {n} 次）',win:'🎉 通关啦！',winD:'太棒了，所有牌都消除了！',next:'下一关 →',uTitle:'道具补给包',uDesc:'复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用',buy:'购买解锁码 →',submit:'解锁',uHint:'购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。',shuffle:'洗牌',undo:'撤回',remove:'移出',offline:'支持离线 · SUPPORT OFFLINE',wrong:'解锁码无效，请检查后重试',noProp:'道具用完了，去宝箱看看吧',chestDone:'本关宝箱已开启',reward:'获得道具：',reviveUsed:'已复活，继续加油！',newBest:'新纪录！'},
+ en:{score:'Score',scoreL:'SCORE',help:'How to play',helpT:'Tap tiles into the slot. Match 3 identical tiles to clear them. Clear them all to win!',chestMini:'Chest',settings:'Settings',level:'Level',best:'Best',restart:'Restart',close:'Close',soundOn:'🔊 Sound: On',soundOff:'🔇 Sound: Off',chest:'Chest',chestD:'Open the chest for random props! Once per level.',openChest:'Open chest (free)',moreProps:'Get more props →',fail:'Slots Full!',failD:'No matches left. Revive?',revive:'Revive ( {n} left )',win:'🎉 Level Clear!',winD:'Amazing! All tiles cleared.',next:'Next Level →',uTitle:'Power-up Pack',uDesc:'5 Revive + 5 Shuffle + 5 Remove<br>Unlock once, use forever',buy:'Buy unlock code →',submit:'Unlock',uHint:'Enter your code after purchase to get all props forever. Digital goods, delivered instantly.',shuffle:'Shuffle',undo:'Undo',remove:'Remove',offline:'Support Offline',wrong:'Invalid code, please retry',noProp:'No props left, check the chest',chestDone:'Chest already opened this level',reward:'Got props: ',reviveUsed:'Revived! Keep going!',newBest:'New record!'}
 };
 const L=()=>I18N[lang];
 function applyLang(){
  const t=L();
  $('scoreL').textContent=t.scoreL;$('hTitle').textContent=t.help;$('hText').innerHTML=t.helpT;
  $('sTitle').textContent=t.settings;$('sRestart').textContent=t.restart;$('sClose').textContent=t.close;
+ $('sSound').textContent=muted?t.soundOff:t.soundOn;
  $('cDesc').textContent=t.chestD;$('cOpen').textContent=t.openChest;$('cBuyHint').textContent=t.moreProps;
  $('fTitle').textContent=t.fail;$('fDesc').textContent=t.failD;$('fRestart').textContent=t.restart;$('fBuy').textContent=t.moreProps;
  $('wTitle').textContent=t.win;$('wDesc').textContent=t.winD;$('wNext').textContent=t.next;
  $('uTitle').textContent=t.uTitle;$('uDesc').innerHTML=t.uDesc;$('buyBtn').textContent=t.buy;$('uSubmit').textContent=t.submit;$('uHint').textContent=t.uHint;
  $('lblShuffle').textContent=t.shuffle;$('lblUndo').textContent=t.undo;$('lblRemove').textContent=t.remove;
  $('offlineTag').textContent=t.offline;$('langL').textContent=lang==='zh'?'EN':'中';$('chestLbl').textContent=t.chestMini;
+ $('soundBtn').textContent=muted?'🔇':'🔊';$('soundBtn').classList.toggle('muted',muted);
  updateUI();
 }
 function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();save()}
 
 // ============ 关卡生成（简单版：单层平铺，牌少好点） ============
 function genPositions(){
- const groups=Math.min(3+(level-1),5);   // 3~5 种牌，越多关越多种类
- const n=groups*3;                        // 9~15 张牌
+ const groups=Math.min(3+(level-1),5);
+ const n=groups*3;
  const cols=n<=9?3:(n<=12?4:5);
  const rows=Math.ceil(n/cols);
  const totalH=rows*CH+(rows-1)*GY;
@@ -253,7 +325,7 @@ function newGame(){
  slot=[];revives=props.revive>0?1:0;chestUsed=false;busy=false;
  renderAll();save();hide('fail');hide('win');
 }
-function nextLevel(){level++;hide('win');newGame()}
+function nextLevel(){level++;SFX.click();hide('win');newGame()}
 
 // ============ 可选判定（单层：全部可点） ============
 function isFree(card){return !card.removed&&!card.inSlot;}
@@ -293,6 +365,7 @@ function updateUI(){
 // ============ 操作 ============
 function pick(c){
  if(busy||!isFree(c))return;
+ SFX.pick();
  const target=slotCellEls()[slot.length];
  if(target)fly(c,target);
  busy=true;
@@ -303,11 +376,12 @@ function pick(c){
    cnt.slice(0,3).forEach(x=>{x.removed=true;x.inSlot=false});
    slot=slot.filter(x=>!cnt.slice(0,3).includes(x));
    score+=100;checkBest();
+   SFX.match();
    toast('✨ +100');
   }
   busy=false;
-  if(slot.length>=SLOTN){show('fail');$('fScore').textContent=score}
-  else if(cards.every(x=>x.removed)){show('win');$('wScore').textContent=score}
+  if(slot.length>=SLOTN){SFX.fail();show('fail');$('fScore').textContent=score}
+  else if(cards.every(x=>x.removed)){SFX.win();show('win');$('wScore').textContent=score}
   renderAll();save();
  },200);
 }
@@ -329,23 +403,23 @@ function useProp(k){
   const c=slot.pop();c.inSlot=false;props.undo--;
  }else if(k==='shuffle'){
   const bag=shuffleArr(cards.filter(x=>!x.removed&&!x.inSlot).map(x=>x.type));
-  let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++]});props.shuffle--;
+  let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++])});props.shuffle--;
  }else if(k==='remove'){
   if(slot.length<3){toast('槽位不足3张');return}
   const three=slot.splice(0,3);three.forEach(x=>{x.removed=true;x.inSlot=false});props.remove--;
   score+=30;checkBest();
  }
- renderAll();save();toast('🔧 '+(L()[k]||'OK'));
+ SFX.prop();renderAll();save();toast('🔧 '+(L()[k]||'OK'));
 }
 function revive(){
  if(revives<=0){toast(L().noProp);return}
  revives--;props.revive=Math.max(0,props.revive-1);
  const back=slot.splice(0);back.forEach(x=>x.inSlot=false);
- hide('fail');renderAll();save();toast(L().reviveUsed);
+ SFX.prop();hide('fail');renderAll();save();toast(L().reviveUsed);
 }
 function openChest(){
  if(chestUsed){toast(L().chestDone);return}
- show('chestModal');
+ SFX.click();show('chestModal');
 }
 function claimChest(){
  chestUsed=true;hide('chestModal');
@@ -353,11 +427,11 @@ function claimChest(){
  ['shuffle','undo','remove','revive'].forEach(k=>{if(Math.random()>.35){props[k]++;gains.push(L()[k]||k)}});
  if(!gains.length){props.shuffle++;gains.push(L().shuffle)}
  if(props.revive>0)revives=1;
- renderAll();save();
+ SFX.chest();renderAll();save();
  $('cReward').textContent=L().reward+gains.join('、');
  toast('🎁 '+L().reward+gains.join('、'));
 }
-function showUnlock(){show('unlock')}
+function showUnlock(){SFX.click();show('unlock')}
 async function submitCode(){
  const code=$('codeInput').value.trim().toUpperCase();const m=$('uMsg');m.className='msg';
  if(!code){m.className='msg err';m.textContent=L().wrong;return}
@@ -368,7 +442,7 @@ async function submitCode(){
   if(d.ok){
    try{localStorage.setItem(PROPKEY,'1')}catch(e){}
    props={shuffle:99,undo:99,remove:99,revive:99};revives=99;
-   hide('unlock');renderAll();save();toast('✅ 已解锁，道具永久 unlimited!');
+   SFX.unlock();hide('unlock');renderAll();save();toast('✅ 已解锁，道具永久 unlimited!');
   }else{m.className='msg err';m.textContent=L().wrong}
  }catch(e){m.className='msg err';m.textContent='网络错误 / Network error'}
 }
@@ -376,9 +450,9 @@ async function submitCode(){
 // ============ 弹层工具 ============
 function show(id){$(id).classList.add('show')}
 function hide(id){$(id).classList.remove('show')}
-function showHelp(){show('help')}
-function showSettings(){updateUI();show('settings')}
-function showOffline(){toast(lang==='zh'?'已缓存，断网也能玩 ✅':'Cached, play offline ✅')}
+function showHelp(){SFX.click();show('help')}
+function showSettings(){SFX.click();updateUI();show('settings')}
+function showOffline(){SFX.click();toast(lang==='zh'?'已缓存，断网也能玩 ✅':'Cached, play offline ✅')}
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1600)}
 
 // ============ 存档 ============
@@ -402,6 +476,9 @@ function load(){
  try{best=parseInt(localStorage.getItem('mahjong_best')||'0',10)}catch(e){}
  if(!load())newGame();
  applyLang();renderAll();
+ // 首次触摸/点击时解锁音频（浏览器自动播放策略）
+ document.addEventListener('pointerdown',()=>{ac()},{once:true});
+ startBGM();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/mahjong/sw.js').catch(()=>{});
 })();
 </script>
