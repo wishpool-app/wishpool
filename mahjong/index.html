@@ -109,7 +109,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
   <div id="props">
     <div class="prop" onclick="useProp('shuffle')"><span class="pico">🔀</span><span id="lblShuffle">洗牌</span><span class="pnum" id="nShuffle">2</span></div>
     <div class="prop" onclick="useProp('undo')"><span class="pico">↩️</span><span id="lblUndo">撤回</span><span class="pnum" id="nUndo">2</span></div>
-    <div class="prop" onclick="useProp('remove')"><span class="pico">⬆️</span><span id="lblRemove">移出</span><span class="pnum" id="nRemove">1</span></div>
+    <div class="prop" onclick="useProp('remove')"><span class="pico">🔍</span><span id="lblRemove">找同款</span><span class="pnum" id="nRemove">1</span></div>
   </div>
   <div id="bottom">
     <div id="offlineTag">支持离线 · SUPPORT OFFLINE</div>
@@ -165,7 +165,7 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
   <!-- 解锁道具 -->
   <div class="overlay" id="unlock"><div class="modal">
     <h2 id="uTitle">道具补给包</h2>
-    <p id="uDesc">复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用</p>
+    <p id="uDesc">复活 ×5 + 洗牌 ×5 + 找同款 ×5<br>一次解锁 · 永久使用</p>
     <div class="price big" style="font-size:28px">¥6.6</div>
     <a class="buy" id="buyBtn" href="https://mbd.pub/o/bread/YZaXk59vag==" target="_blank">购买解锁码 →</a>
     <div class="inputrow"><input id="codeInput" placeholder="输入解锁码" maxlength="12" autocomplete="off"></div>
@@ -268,15 +268,15 @@ function tileHTML(t){
 }
 // ============ 状态 ============
 const API='https://ai.hzjiance.cn';
-const SAVE='mahjong_save_v2',PROPKEY='mahjong_props_v1';
+const SAVE='mahjong_save_v3',PROPKEY='mahjong_props_v1';
 const CW=50,CH=66,GX=8,GY=8;
 const SLOTN=8;
 let cards=[],slot=[],score=0,best=0,level=1,busy=false,lang='zh',revives=1,chestUsed=false;
 let props={shuffle:2,undo:2,remove:1,revive:1};
 const $=id=>document.getElementById(id);
 const I18N={
- zh:{score:'分数',scoreL:'SCORE',help:'怎么玩',helpT:'点桌面的牌收进上方槽位，凑齐 3 张相同的牌自动消除。消完全部牌就通关，很轻松！',chestMini:'宝箱',settings:'设置',level:'关卡',best:'最高',restart:'重新开始',close:'关闭',soundOn:'🔊 声音：开',soundOff:'🔇 声音：关',chest:'宝箱',chestD:'打开宝箱，随机获得道具！每关可免费开启一次。',openChest:'打开宝箱（免费）',moreProps:'获取更多道具 →',fail:'槽位满了！',failD:'没有可以消除的牌了。要复活吗？',revive:'复活继续（剩余 {n} 次）',win:'🎉 通关啦！',winD:'太棒了，所有牌都消除了！',next:'下一关 →',uTitle:'道具补给包',uDesc:'复活 ×5 + 洗牌 ×5 + 移出 ×5<br>一次解锁 · 永久使用',buy:'购买解锁码 →',submit:'解锁',uHint:'购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。',shuffle:'洗牌',undo:'撤回',remove:'移出',offline:'支持离线 · SUPPORT OFFLINE',wrong:'解锁码无效，请检查后重试',noProp:'道具用完了，去宝箱看看吧',chestDone:'本关宝箱已开启',reward:'获得道具：',reviveUsed:'已复活，继续加油！',newBest:'新纪录！'},
- en:{score:'Score',scoreL:'SCORE',help:'How to play',helpT:'Tap tiles into the slot. Match 3 identical tiles to clear them. Clear them all to win!',chestMini:'Chest',settings:'Settings',level:'Level',best:'Best',restart:'Restart',close:'Close',soundOn:'🔊 Sound: On',soundOff:'🔇 Sound: Off',chest:'Chest',chestD:'Open the chest for random props! Once per level.',openChest:'Open chest (free)',moreProps:'Get more props →',fail:'Slots Full!',failD:'No matches left. Revive?',revive:'Revive ( {n} left )',win:'🎉 Level Clear!',winD:'Amazing! All tiles cleared.',next:'Next Level →',uTitle:'Power-up Pack',uDesc:'5 Revive + 5 Shuffle + 5 Remove<br>Unlock once, use forever',buy:'Buy unlock code →',submit:'Unlock',uHint:'Enter your code after purchase to get all props forever. Digital goods, delivered instantly.',shuffle:'Shuffle',undo:'Undo',remove:'Remove',offline:'Support Offline',wrong:'Invalid code, please retry',noProp:'No props left, check the chest',chestDone:'Chest already opened this level',reward:'Got props: ',reviveUsed:'Revived! Keep going!',newBest:'New record!'}
+ zh:{score:'分数',scoreL:'SCORE',help:'怎么玩',helpT:'点桌面的牌收进上方槽位，凑齐 3 张相同的牌自动消除。消完全部牌就通关，很轻松！',chestMini:'宝箱',settings:'设置',level:'关卡',best:'最高',restart:'重新开始',close:'关闭',soundOn:'🔊 声音：开',soundOff:'🔇 声音：关',chest:'宝箱',chestD:'打开宝箱，随机获得道具！每关可免费开启一次。',openChest:'打开宝箱（免费）',moreProps:'获取更多道具 →',fail:'槽位满了！',failD:'没有可以消除的牌了。要复活吗？',revive:'复活继续（剩余 {n} 次）',win:'🎉 通关啦！',winD:'太棒了，所有牌都消除了！',next:'下一关 →',uTitle:'道具补给包',uDesc:'复活 ×5 + 洗牌 ×5 + 找同款 ×5<br>一次解锁 · 永久使用',buy:'购买解锁码 →',submit:'解锁',uHint:'购买后获得解锁码，输入即可永久获得全部道具。虚拟商品，付款后即时交付。',shuffle:'洗牌',undo:'撤回',remove:'找同款',offline:'支持离线 · SUPPORT OFFLINE',wrong:'解锁码无效，请检查后重试',noProp:'道具用完了，去宝箱看看吧',chestDone:'本关宝箱已开启',reward:'获得道具：',reviveUsed:'已复活，继续加油！',newBest:'新纪录！'},
+ en:{score:'Score',scoreL:'SCORE',help:'How to play',helpT:'Tap tiles into the slot. Match 3 identical tiles to clear them. Clear them all to win!',chestMini:'Chest',settings:'Settings',level:'Level',best:'Best',restart:'Restart',close:'Close',soundOn:'🔊 Sound: On',soundOff:'🔇 Sound: Off',chest:'Chest',chestD:'Open the chest for random props! Once per level.',openChest:'Open chest (free)',moreProps:'Get more props →',fail:'Slots Full!',failD:'No matches left. Revive?',revive:'Revive ( {n} left )',win:'🎉 Level Clear!',winD:'Amazing! All tiles cleared.',next:'Next Level →',uTitle:'Power-up Pack',uDesc:'5 Revive + 5 Shuffle + 5 Find Match<br>Unlock once, use forever',buy:'Buy unlock code →',submit:'Unlock',uHint:'Enter your code after purchase to get all props forever. Digital goods, delivered instantly.',shuffle:'Shuffle',undo:'Undo',remove:'Find Match',offline:'Support Offline',wrong:'Invalid code, please retry',noProp:'No props left, check the chest',chestDone:'Chest already opened this level',reward:'Got props: ',reviveUsed:'Revived! Keep going!',newBest:'New record!'}
 };
 const L=()=>I18N[lang];
 function applyLang(){
@@ -398,6 +398,7 @@ function checkBest(){if(score>best){best=score;try{localStorage.setItem('mahjong
 function useProp(k){
  if(busy)return;
  if(props[k]<=0){toast(L().noProp);return}
+ let played=false;
  if(k==='undo'){
   if(!slot.length){toast('槽位为空 / Empty');return}
   const c=slot.pop();c.inSlot=false;props.undo--;
@@ -405,11 +406,19 @@ function useProp(k){
   const bag=shuffleArr(cards.filter(x=>!x.removed&&!x.inSlot).map(x=>x.type));
   let i=0;cards.forEach(x=>{if(!x.removed&&!x.inSlot)x.type=bag[i++]});props.shuffle--;
  }else if(k==='remove'){
-  if(slot.length<3){toast('槽位不足3张');return}
-  const three=slot.splice(0,3);three.forEach(x=>{x.removed=true;x.inSlot=false});props.remove--;
-  score+=30;checkBest();
+  // 找同款：自动消除桌上一组相同的牌，永不破坏三张配对
+  const avail=cards.filter(x=>!x.removed&&!x.inSlot);
+  const count={};avail.forEach(x=>count[x.type]=(count[x.type]||0)+1);
+  const target=Object.keys(count).find(t=>count[t]>=3);
+  if(!target){toast('暂无可消除的组合');return}
+  avail.filter(x=>x.type===target).slice(0,3).forEach(x=>x.removed=true);
+  props.remove--;score+=100;checkBest();
+  SFX.match();played=true;
  }
- SFX.prop();renderAll();save();toast('🔧 '+(L()[k]||'OK'));
+ renderAll();save();
+ if(cards.every(x=>x.removed)){show('win');$('wScore').textContent=score}
+ if(!played)SFX.prop();
+ toast('🔧 '+(L()[k]||'OK'));
 }
 function revive(){
  if(revives<=0){toast(L().noProp);return}
@@ -461,6 +470,11 @@ function save(){
   localStorage.setItem(SAVE,JSON.stringify({cards,slot,score,level,lang,revives,chestUsed,props}));
  }catch(e){}
 }
+// 死局检测：剩余牌（桌面+槽位）每种牌型数量必须都是3的倍数，否则无法消除
+function isDeadlock(){
+ const cnt={};cards.forEach(x=>{if(!x.removed)cnt[x.type]=(cnt[x.type]||0)+1});
+ return Object.values(cnt).some(n=>n%3!==0);
+}
 function load(){
  try{
   const s=JSON.parse(localStorage.getItem(SAVE));
@@ -474,7 +488,7 @@ function load(){
 // ============ 启动 ============
 (function init(){
  try{best=parseInt(localStorage.getItem('mahjong_best')||'0',10)}catch(e){}
- if(!load())newGame();
+ if(!load()||isDeadlock())newGame();
  applyLang();renderAll();
  // 首次触摸/点击时解锁音频（浏览器自动播放策略）
  document.addEventListener('pointerdown',()=>{ac()},{once:true});
