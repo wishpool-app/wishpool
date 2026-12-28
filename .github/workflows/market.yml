@@ -1,0 +1,53 @@
+name: quant market snapshot
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build quant/market.json
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, datetime
+          def get(u, t=12):
+            return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=t).read().decode())
+          contracts=['BTC_USDT','ETH_USDT','SOL_USDT','BNB_USDT','XAUT_USDT','HOME_USDT','MAGMA_USDT']
+          syms=['BTC','ETH','SOL','BNB','XAU','HOME','MAGMA']
+          G='https://api.gateio.ws/api/v4/futures/usdt/'
+          tickers=[]; klines={}; k15={}; k1d={}
+          for c,s in zip(contracts,syms):
+            try: tickers.append(get(G+'tickers?contract='+c))
+            except Exception: tickers.append([])
+            for iv,box,lim in [('5m',klines,100),('15m',k15,120),('1d',k1d,100)]:
+              try:
+                arr=get(G+'candlesticks?contract='+c+'&interval='+iv+'&limit='+str(lim))
+                if iv=='5m': box[s]=[float(x['c']) for x in arr]
+                else: box[s]=[[int(x['t']),float(x['o']),float(x['h']),float(x['l']),float(x['c']),float(x['v'])] for x in arr]
+              except Exception: box[s]=[]
+          rows=[]
+          try:
+            eng=get('https://quant.hzjiance.cn/api',20)
+            for r in eng.get('rows',[]):
+              s=r['sym'].replace('USDT','')
+              rows.append({k:r.get(k) for k in ['sym','price','d1','adx','atr_pct','vol_ratio','daily_up','sig','feed','barTime']})
+              rows[-1]['sym']=s
+            live=eng.get('live',False); eq=eng.get('eq',30000)
+          except Exception:
+            live=False; eq=30000
+          payload={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'live':live,'eq':eq,
+                   'tickers':tickers,'klines':klines,'k15':k15,'k1d':k1d,'rows':rows}
+          open('quant/market.json','w').write(json.dumps(payload,separators=(',',':')))
+          print('snapshot',payload['at'],'tickers',len(tickers),'rows',len(rows))
+          PY
+      - name: Commit & push
+        run: |
+          git config user.name "quant-bot"
+          git config user.email "quant-bot@users.noreply.github.com"
+          git add quant/market.json
+          git diff --cached --quiet || git commit -m "market snapshot $(date -u +%H:%M)"
+          git push

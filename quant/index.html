@@ -270,7 +270,26 @@ function fmtP(v){ return fmt(v, pxD(v)); }
 const GATE = "https://quant.hzjiance.cn/market";
 const GATE_DIRECT = "https://api.gateio.ws/api/v4/futures/usdt";
 // 统一走 Cloudflare 中转（手机/国内直连 gate.io 常不通），失败再退回直连
+let SNAP = null, SNAP_AT = 0;
 async function gateGet(path){
+  // 手机只读同源 market.json（wishpool.xin），完全不依赖 quant.hzjiance.cn / gate.io
+  if(path === '/tickers?type=tickers'){
+    try{
+      const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
+      if(m && m.tickers && m.tickers.length === Object.keys(PAIR).length){ SNAP = m; SNAP_AT = Date.now(); return m.tickers; }
+    }catch(e){}
+  }
+  if(path.startsWith('/kline?')){
+    const sym = (path.match(/contract=([A-Z0-9]+)_USDT/)||[])[1];
+    const iv = (path.match(/interval=([0-9a-z]+)/)||[])[1];
+    try{
+      const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
+      SNAP = m; SNAP_AT = Date.now();
+      if(iv === '5m' && m.klines && m.klines[sym]) return m.klines[sym].map(c=>({c:String(c)}));
+      if(iv === '15m' && m.k15 && m.k15[sym]) return m.k15[sym].map(a=>({t:a[0],o:a[1],h:a[2],l:a[3],c:a[4],v:a[5]}));
+      if(iv === '1d' && m.k1d && m.k1d[sym]) return m.k1d[sym].map(a=>({t:a[0],o:a[1],h:a[2],l:a[3],c:a[4],v:a[5]}));
+    }catch(e){}
+  }
   try{ return await jget(GATE + path); }catch(e){ return await jget(GATE_DIRECT + path); }
 }
 let DATA = null, CUR = 'BTC', TAB = 'ETH';
@@ -591,7 +610,7 @@ async function load(){
   if (!DATA) { DATA = DATA_EMBED; }
   try{
     const upd = new Date(DATA.updated);
-    document.getElementById('upd').textContent = '资金/持仓更新 ' + upd.toLocaleString('zh-CN',{hour12:false}) + ' · 行情实时直连';
+    document.getElementById('upd').textContent = '资金/持仓更新 ' + upd.toLocaleString('zh-CN',{hour12:false}) + ' · 行情实时（同源快照）';
     renderOverview();
     try{renderCards()}catch(e){console.error('cards',e)}
     try{renderGates()}catch(e){console.error('gates',e)}
