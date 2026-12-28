@@ -236,7 +236,7 @@ footer{margin-top:20px;font-size:10px;color:var(--dim2);line-height:1.8;padding:
 <div class="card" style="margin-top:14px">
   <h2>
     <span class="tt">实时走势 <span class="tpl on" id="lastETH"></span><span class="tpl" id="lastBNB"></span><span class="tpl" id="lastXAU"></span><span class="tpl" id="lastHOME"></span><span class="tpl" id="lastMAGMA"></span></span>
-    <b>5 分钟 · gate.io</b>
+    <b>5 分钟 · 云端中转</b>
   </h2>
   <div class="seg" id="chartSeg">
     <button class="on" data-s="ETH">ETH</button><button data-s="BNB">BNB</button><button data-s="XAU">XAU 伦敦金</button><button data-s="HOME">HOME</button><button data-s="MAGMA">MAGMA</button>
@@ -256,7 +256,7 @@ footer{margin-top:20px;font-size:10px;color:var(--dim2);line-height:1.8;padding:
 </div>
 
 <footer>
-  行情为 gate.io 公开接口直连（价格 4 秒 / 走势 60 秒刷新）。<br>
+  行情经 Cloudflare 中转拉取 gate.io（价格 4 秒 / 走势 60 秒刷新，手机可直连）。<br>
   只读页面：无任何下单/资金接口。非实盘，不构成投资建议。合约交易风险极高。
 </footer>
 
@@ -267,7 +267,12 @@ const PAIR = {BTC:"BTC_USDT", ETH:"ETH_USDT", SOL:"SOL_USDT", BNB:"BNB_USDT", XA
 const CNAME = {BTC:'BTC', ETH:'ETH', SOL:'SOL', BNB:'BNB', XAU:'XAU 伦敦金', HOME:'HOME', MAGMA:'MAGMA'};
 function pxD(v){ const a=Math.abs(v||0); return a>=1000?1:a>=100?2:a>=1?4:a>=0.1?5:a>=0.01?6:a>=0.001?7:8; }
 function fmtP(v){ return fmt(v, pxD(v)); }
-const GATE = "https://api.gateio.ws/api/v4/futures/usdt";
+const GATE = "https://quant.hzjiance.cn/market";
+const GATE_DIRECT = "https://api.gateio.ws/api/v4/futures/usdt";
+// 统一走 Cloudflare 中转（手机/国内直连 gate.io 常不通），失败再退回直连
+async function gateGet(path){
+  try{ return await jget(GATE + path); }catch(e){ return await jget(GATE_DIRECT + path); }
+}
 let DATA = null, CUR = 'BTC', TAB = 'ETH';
 const lastPx = {}, chartCache = {};
 
@@ -326,7 +331,7 @@ function updateFloat(sym, price){
 }
 async function pollTickers(){
   try{
-    const rs = await Promise.all(Object.entries(PAIR).map(([s,p])=>jget(GATE+"/tickers?contract="+p)));
+    const rs = await gateGet("/tickers?type=tickers");
     rs.forEach((arr,i)=>{ const t=arr[0]; paint(Object.keys(PAIR)[i], +t.last, +t.change_percentage, +t.funding_rate_indicative); });
     updateOverviewLive();
     document.getElementById('livePill').textContent = 'LIVE';
@@ -366,7 +371,7 @@ function drawTab(){
 }
 async function pollChart(sym){
   try{
-    const arr = await jget(GATE+"/candlesticks?contract="+PAIR[sym]+"&interval=5m&limit=100");
+    const arr = await gateGet("/kline?contract="+PAIR[sym]+"&interval=5m&limit=100");
     const closes = arr.map(k=>+k.c);
     const cv = document.getElementById('chart'+sym);
     if(cv) drawSeries(cv, closes);
@@ -423,7 +428,7 @@ function renderCards(){
       <h2><span class="tt">${sym} 模拟盘</span><b>${posTxt}${s.halted_until?' · 冷静期':''}</b></h2>
       <div><span class="eq" id="eqv${sym}">${fmt(s.equity)}</span><small>USDT</small><span class="ret ${cls}" id="ret${sym}">${ret>=0?'+':''}${ret.toFixed(1)}%</span></div>
       ${s.pos ? `<div class="flt"><span>浮动</span><b id="flt${sym}">—</b><small id="flt2${sym}"></small></div>` : ''}
-      <div class="chartwrap"><span class="lbl">实时 5m 走势 · gate.io</span><span class="lastpx" id="last${sym}">⟳</span><canvas class="cv-px" id="chart${sym}"></canvas></div>
+      <div class="chartwrap"><span class="lbl">实时 5m 走势 · 云端中转</span><span class="lastpx" id="last${sym}">⟳</span><canvas class="cv-px" id="chart${sym}"></canvas></div>
       <div class="chartwrap"><span class="lbl">累计权益曲线</span><canvas class="cv-eq" id="eq${sym}"></canvas></div>
       <div class="row"><span>回测基准</span><b style="color:var(--gold)">${BASE_RET[sym]!=null ? '+'+BASE_RET[sym].toFixed(1)+'%' : '待回测'}</b></div>
       <div class="row"><span>已平仓 / 连亏 / 纸面天数</span><b>${(s.trades||[]).length} / ${s.consec_loss||0} / ${s.days||0}天</b></div>`;
@@ -501,7 +506,7 @@ function updateOverviewLive(){
   set('ovCum', `<span class="${clsOf(cum+f)}">${sgnOf(cum+f)}</span> <small>U</small>`);
 }
 function renderOverview(){
-  set('ovUpd', '行情实时 · 含浮动盈亏 · 资金 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false}) + ' 刷新');
+  set('ovUpd', '行情实时（云端中转） · 含浮动盈亏 · 资金 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false}) + ' 刷新');
   if(!DATA){ set('ovEq','—'); set('ovToday','—'); set('ovCum','—'); return; }
   updateOverviewLive();
 }
@@ -525,8 +530,8 @@ function sigOf(x){
   return null}
 async function sigScan(sym){
   const [k15,k1d] = await Promise.all([
-    jget(GATE+'/candlesticks?contract='+PAIR[sym]+'&interval=15m&limit=500'),
-    jget(GATE+'/candlesticks?contract='+PAIR[sym]+'&interval=1d&limit=200')]);
+    gateGet('/kline?contract='+PAIR[sym]+'&interval=15m&limit=500'),
+    gateGet('/kline?contract='+PAIR[sym]+'&interval=1d&limit=200')]);
   const bars = k15.slice(0,-1).map(k=>({t:k.t*1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v}));
   const daily = k1d.slice(0,-1).map(k=>({t:k.t*1000,c:+k.c}));
   const n = bars.length;
