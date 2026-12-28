@@ -280,7 +280,8 @@ async function gateGet(path){
     }catch(e){}
   }
   if(path.startsWith('/kline?')){
-    const sym = (path.match(/contract=([A-Z0-9]+)_USDT/)||[])[1];
+    const sym0 = (path.match(/contract=([A-Z0-9]+)_USDT/)||[])[1];
+    const sym = sym0 === 'XAUT' ? 'XAU' : sym0;
     const iv = (path.match(/interval=([0-9a-z]+)/)||[])[1];
     try{
       const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
