@@ -279,7 +279,7 @@ async function gateGet(path){
   if(path === '/tickers?type=tickers'){
     for(const base of [LIVE_GATE, LIVE_GATE2]){
       try{
-        const rs = await jget(base + path);
+        const rs = await jget(base + path.replace(/^\/(tickers|kline)/, ""));
         if(rs && rs.length === Object.keys(PAIR).length && rs[0][0]){ DATA_SRC = "实时·1秒"; DATA_AT = Date.now(); return rs; }
       }catch(e){}
     }
@@ -294,7 +294,7 @@ async function gateGet(path){
     const sym = sym0 === 'XAUT' ? 'XAU' : sym0;
     const iv = (path.match(/interval=([0-9a-z]+)/)||[])[1];
     if(iv === '5m'){
-      try{ return await jget(LIVE_GATE + path); }catch(e){}
+      try{ return await jget(LIVE_GATE + path.replace(/^\/(tickers|kline)/, "")); }catch(e){}
     }
     try{
       const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
