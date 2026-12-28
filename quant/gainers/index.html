@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="涨幅雷达">
+<title>USDT 永续 · 涨幅雷达 ≥50%</title>
+<style>
+:root{
+  --bg:#0a0d13;--panel:rgba(20,25,36,.76);--line:rgba(255,255,255,.08);
+  --text:#eef2f8;--dim:#8b97a8;--dim2:#5d6878;--up:#f6465d;--down:#0ecb81;
+  --gold:#f0b64d;--gold2:#ffd98a;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);padding:max(14px,env(safe-area-inset-top)) 15px 46px;
+  max-width:720px;margin:0 auto;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background-image:radial-gradient(800px 400px at -10% -10%,rgba(246,70,93,.14),transparent 60%),
+                   radial-gradient(700px 420px at 110% 15%,rgba(240,182,77,.10),transparent 60%);
+  background-attachment:fixed;
+}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:12px;flex:none;background:linear-gradient(145deg,#1c2333,#12171f);
+  border:1px solid rgba(246,70,93,.55);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(246,70,93,.18),inset 0 1px 0 rgba(255,255,255,.06)}
+.logo b{font-size:23px;font-weight:800;color:var(--up);font-family:var(--mono)}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:.3px}
+.brand h1 em{font-style:normal;color:var(--up)}
+.brand small{display:block;font-size:9px;color:var(--dim2);font-family:var(--mono);letter-spacing:1.4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(240,182,77,.4);color:var(--gold);background:rgba(240,182,77,.08);font-weight:600;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.st small{display:block;font-size:10px;color:var(--dim2);margin-bottom:3px}
+.st b{font-size:19px;font-family:var(--mono);font-weight:700}
+.st b.hi{color:var(--up)}
+h2{font-size:13px;font-weight:700;letter-spacing:.4px;margin:18px 2px 10px;display:flex;align-items:center;justify-content:space-between}
+h2 span{font-size:10px;color:var(--dim2);font-family:var(--mono);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px;
+  position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--up),rgba(246,70,93,.15))}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cl{display:flex;align-items:center;gap:10px;min-width:0}
+.rk{width:26px;height:26px;border-radius:8px;background:rgba(246,70,93,.14);border:1px solid rgba(246,70,93,.35);
+  color:var(--up);font:700 12px var(--mono);display:flex;align-items:center;justify-content:center;flex:none}
+.sym{font-size:17px;font-weight:800;letter-spacing:.3px}
+.sym small{font-size:10px;color:var(--dim2);font-weight:500;margin-left:4px}
+.chg{font-size:26px;font-weight:800;font-family:var(--mono);color:var(--up);white-space:nowrap;
+  text-shadow:0 0 18px rgba(246,70,93,.35)}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.meta div small{display:block;font-size:9px;color:var(--dim2);margin-bottom:2px}
+.meta div b{font-size:12px;font-family:var(--mono);font-weight:600}
+.rng{margin-top:10px;height:4px;border-radius:4px;background:rgba(255,255,255,.08);position:relative;overflow:visible}
+.rng i{position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up);transform:translateX(-50%)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;margin-bottom:7px;font-size:13px}
+.row .n{font-weight:700}.row .n small{color:var(--dim2);font-weight:500;font-size:10px;margin-left:4px}
+.row .v{font-family:var(--mono);font-weight:700;color:var(--up)}
+.row .v.dn{color:var(--down)}
+.empty{background:var(--panel);border:1px dashed rgba(255,255,255,.14);border-radius:16px;padding:26px 16px;text-align:center;color:var(--dim)}
+.empty b{display:block;font-size:15px;color:var(--text);margin-bottom:5px}
+.empty small{font-size:11px}
+.foot{margin-top:20px;padding:14px 15px;background:rgba(20,25,36,.55);border:1px solid var(--line);border-radius:14px;font-size:11px;color:var(--dim)}
+.foot a{color:var(--gold);text-decoration:none;margin-right:12px;display:inline-block;padding:4px 0}
+.foot p{margin-top:6px;color:var(--dim2);line-height:1.6}
+.upd{font-size:10px;color:var(--dim2);font-family:var(--mono);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><b>↑</b></div>
+    <div><h1>USDT 永续 · <em>涨幅雷达</em></h1><small>24H GAINERS ≥50% · GATE PERP</small></div>
+  </div>
+  <div class="pill" id="pill"><span class="dot"></span><span id="src">连接中…</span></div>
+</header>
+<div class="stats">
+  <div class="st"><small>监测合约</small><b id="stTotal">—</b></div>
+  <div class="st"><small>≥50% 命中</small><b class="hi" id="stHits">—</b></div>
+  <div class="st"><small>观察区 30~50%</small><b id="stWatch">—</b></div>
+</div>
+
+<h2>🚀 24h 涨幅 ≥50% <span id="thLabel">THRESHOLD 50%</span></h2>
+<div id="hits"><div class="empty"><b>正在扫描全量合约…</b><small>实时拉取 1000+ USDT 永续</small></div></div>
+
+<h2>👀 观察区 30% ~ 50% <span>WATCHLIST</span></h2>
+<div id="watch"></div>
+
+<h2>📉 跌幅前十 <span>TOP LOSERS</span></h2>
+<div id="losers"></div>
+
+<div class="foot">
+  <a href="../">← 返回主看板</a>
+  <a href="../gainers-report.md">📄 每日报备存档</a>
+  <p>每日北京时间 13:01 自动向手机推送涨幅榜日报；页面每 1 秒刷新，实时源不通时自动回落同源快照（5 分钟更新）。行情来自 gate.io 全量 USDT 永续合约，仅作行情监测，不构成任何投资建议。</p>
+</div>
+<div class="upd" id="upd">—</div>
+
+<script>
+const LIVE='https://quant.hzjiance.cn/gainers';
+const SNAP='../gainers.json';
+let FAIL=0, OFF_UNTIL=0, BUSY=false, LAST='';
+async function jget(u){
+  const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(2500)});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function px(v){
+  if(v>=1000) return v.toLocaleString('en-US',{maximumFractionDigits:2});
+  if(v>=1) return v.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  if(v>=0.01) return v.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
+  return v.toPrecision(4);
+}
+function vol(v){ return v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':(v/1e3).toFixed(0)+'K'; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function render(g,src){
+  document.getElementById('stTotal').textContent=g.total;
+  document.getElementById('stHits').textContent=g.hits.length;
+  document.getElementById('stWatch').textContent=g.watch.length;
+  document.getElementById('thLabel').textContent='THRESHOLD '+(g.threshold||50)+'%';
+  document.getElementById('src').textContent=src+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  const t=new Date(g.at).toLocaleString('zh-CN',{hour12:false});
+  document.getElementById('upd').textContent='数据时间 '+t+' · 数据源 '+src;
+  const key=JSON.stringify([g.at,g.hits.length,g.watch.length,(g.losers||[]).length]);
+  if(key===LAST) return;
+  LAST=key;
+  const hits=document.getElementById('hits');
+  if(!g.hits.length){
+    hits.innerHTML='<div class="empty"><b>当前无 ≥50% 的合约</b><small>已扫描 '+g.total+' 个 USDT 永续，等待异动出现</small></div>';
+  } else {
+    hits.innerHTML=g.hits.map((x,i)=>{
+      const pos=g.low24<g.high24?Math.max(0,Math.min(100,(x.last-g.low24)/(g.high24-g.low24)*100)):50;
+      return '<div class="card"><div class="crow"><div class="cl"><div class="rk">'+(i+1)+'</div>'+
+        '<div class="sym">'+esc(x.sym)+'<small>USDT 永续</small></div></div>'+
+        '<div class="chg">+'+x.chg+'%</div></div>'+
+        '<div class="meta"><div><small>现价</small><b>'+px(x.last)+'</b></div>'+
+        '<div><small>24h 成交额</small><b>'+vol(x.volQuote)+' U</b></div>'+
+        '<div><small>资金费率</small><b>'+((x.funding||0)*100).toFixed(4)+'%</b></div></div>'+
+        '<div class="rng"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
+        '<div class="meta" style="border:0;padding-top:5px;margin-top:4px">'+
+        '<div><small>24h 最低</small><b>'+px(x.low24)+'</b></div>'+
+        '<div><small>24h 最高</small><b>'+px(x.high24)+'</b></div>'+
+        '<div><small>位置</small><b>'+pos.toFixed(0)+'%</b></div></div></div>';
+    }).join('');
+  }
+  document.getElementById('watch').innerHTML=g.watch.length?g.watch.map(x=>
+    '<div class="row"><div class="n">'+esc(x.sym)+'<small>USDT</small></div><div class="v">+'+x.chg+'% <small style="color:var(--dim);font-weight:400">'+px(x.last)+'</small></div></div>'
+  ).join(''):'<div class="empty"><b>暂无 30~50% 观察标的</b></div>';
+  document.getElementById('losers').innerHTML=(g.losers||[]).map(x=>
+    '<div class="row"><div class="n">'+esc(x.sym)+'<small>USDT</small></div><div class="v dn">'+x.chg+'% <small style="color:var(--dim);font-weight:400">'+px(x.last)+'</small></div></div>'
+  ).join('');
+}
+async function load(){
+  if(BUSY) return;
+  BUSY=true;
+  try{
+    let d=null,src='快照·5分';
+    if(Date.now()>=OFF_UNTIL){
+      try{ d=await jget(LIVE); src='实时·1秒'; FAIL=0; }
+      catch(e){ FAIL++; if(FAIL>=2) OFF_UNTIL=Date.now()+60000; }
+    }
+    if(!d){ try{ d=await jget(SNAP+'?v='+Date.now()); }catch(e){} }
+    if(d && d.total) render(d,src);
+    else document.getElementById('src').textContent='重连中…';
+  } finally { BUSY=false; }
+}
+load(); setInterval(load,1000);
+</script>
+</body>
+</html>

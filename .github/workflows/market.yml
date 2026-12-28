@@ -43,11 +43,38 @@ jobs:
                    'tickers':tickers,'klines':klines,'k15':k15,'k1d':k1d,'rows':rows}
           open('quant/market.json','w').write(json.dumps(payload,separators=(',',':')))
           print('snapshot',payload['at'],'tickers',len(tickers),'rows',len(rows))
+          # 全量 USDT 永续涨幅监测（≥50%）
+          try:
+            all_t=get(G+'tickers',20)
+            def mp(x):
+              return {'sym':x['contract'].replace('_USDT',''),'contract':x['contract'],
+                      'chg':round(float(x['change_percentage']),2),'last':float(x['last']),
+                      'high24':float(x['high_24h']),'low24':float(x['low_24h']),
+                      'volQuote':float(x.get('volume_24h_quote') or 0),
+                      'funding':float(x.get('funding_rate_indicative') or 0)}
+            ss=sorted([mp(x) for x in all_t],key=lambda z:z['chg'],reverse=True)
+            g={'at':payload['at'],'total':len(all_t),'threshold':50,
+               'hits':[x for x in ss if x['chg']>=50],
+               'watch':[x for x in ss if 30<=x['chg']<50][:20],
+               'losers':ss[-10:][::-1]}
+            open('quant/gainers.json','w').write(json.dumps(g,separators=(',',':')))
+            lines=['# USDT 永续涨幅日报','',"> 更新时间："+g['at']+" ｜ 监测 "+str(g['total'])+" 个 USDT 永续合约 ｜ 阈值：24h 涨幅 ≥50%",'']
+            if g['hits']:
+              lines+=['| 排名 | 合约 | 24h涨幅 | 现价 | 24h成交额(USDT) | 24h最高 | 24h最低 |','|---|---|---|---|---|---|---|']
+              for i,x in enumerate(g['hits'],1):
+                lines.append('| %d | %sUSDT | +%s%% | %s | %s | %s | %s |'%(i,x['sym'],x['chg'],x['last'],format(x['volQuote'],',.0f'),x['high24'],x['low24']))
+            else: lines+=['当前无 24h 涨幅 ≥50% 的合约','']
+            if g['watch']:
+              lines+=['','## 观察区（30% ~ 50%）','','、'.join(x['sym']+' +'+str(x['chg'])+'%' for x in g['watch'][:10])]
+            lines+=['','> 仅行情监测，不构成投资建议。']
+            open('quant/gainers-report.md','w').write('\n'.join(lines)+'\n')
+            print('gainers',g['at'],'total',g['total'],'hits',len(g['hits']))
+          except Exception as e: print('gainers err',str(e)[:120])
           PY
       - name: Commit & push
         run: |
           git config user.name "quant-bot"
           git config user.email "quant-bot@users.noreply.github.com"
-          git add quant/market.json
+          git add quant/market.json quant/gainers.json quant/gainers-report.md
           git diff --cached --quiet || git commit -m "market snapshot $(date -u +%H:%M)"
           git push
