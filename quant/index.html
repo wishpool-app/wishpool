@@ -256,7 +256,7 @@ footer{margin-top:20px;font-size:10px;color:var(--dim2);line-height:1.8;padding:
 </div>
 
 <footer>
-  行情经 Cloudflare 中转拉取 gate.io（价格 4 秒 / 走势 60 秒刷新，手机可直连）。<br>
+  行情优先 1 秒级实时中转，不通时自动回落同源快照（价格 1 秒刷新 / 走势 20 秒）。<br>
   只读页面：无任何下单/资金接口。非实盘，不构成投资建议。合约交易风险极高。
 </footer>
 
@@ -271,18 +271,31 @@ const GATE = "https://quant.hzjiance.cn/market";
 const GATE_DIRECT = "https://api.gateio.ws/api/v4/futures/usdt";
 // 统一走 Cloudflare 中转（手机/国内直连 gate.io 常不通），失败再退回直连
 let SNAP = null, SNAP_AT = 0;
+const LIVE_GATE = "https://quant.hzjiance.cn/market";
+const LIVE_GATE2 = "https://quant-engine.489443129.workers.dev/market";
+let DATA_SRC = "—", DATA_AT = 0;
 async function gateGet(path){
-  // 手机只读同源 market.json（wishpool.xin），完全不依赖 quant.hzjiance.cn / gate.io
+  // 优先 1 秒级实时中转；不通再退回同源 market.json（保底），最后直连 gate.io
   if(path === '/tickers?type=tickers'){
+    for(const base of [LIVE_GATE, LIVE_GATE2]){
+      try{
+        const rs = await jget(base + path);
+        if(rs && rs.length === Object.keys(PAIR).length && rs[0][0]){ DATA_SRC = "实时·1秒"; DATA_AT = Date.now(); return rs; }
+      }catch(e){}
+    }
     try{
       const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
-      if(m && m.tickers && m.tickers.length === Object.keys(PAIR).length){ SNAP = m; SNAP_AT = Date.now(); return m.tickers; }
+      if(m && m.tickers && m.tickers.length === Object.keys(PAIR).length){ SNAP = m; SNAP_AT = Date.now(); DATA_SRC = "快照·5分"; DATA_AT = Date.parse(m.at)||Date.now(); return m.tickers; }
     }catch(e){}
+    return await jget(GATE_DIRECT + path);
   }
   if(path.startsWith('/kline?')){
     const sym0 = (path.match(/contract=([A-Z0-9]+)_USDT/)||[])[1];
     const sym = sym0 === 'XAUT' ? 'XAU' : sym0;
     const iv = (path.match(/interval=([0-9a-z]+)/)||[])[1];
+    if(iv === '5m'){
+      try{ return await jget(LIVE_GATE + path); }catch(e){}
+    }
     try{
       const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
       SNAP = m; SNAP_AT = Date.now();
@@ -354,7 +367,8 @@ async function pollTickers(){
     const rs = await gateGet("/tickers?type=tickers");
     rs.forEach((arr,i)=>{ const t=arr[0]; paint(Object.keys(PAIR)[i], +t.last, +t.change_percentage, +t.funding_rate_indicative); });
     updateOverviewLive();
-    document.getElementById('livePill').textContent = 'LIVE';
+    const t = new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    document.getElementById('livePill').textContent = DATA_SRC + ' · ' + t;
   }catch(e){ document.getElementById('livePill').textContent = '重连中…'; }
 }
 /* ---------- 实时走势 ---------- */
@@ -626,9 +640,9 @@ document.querySelectorAll('#chartSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tpl').forEach(x=>x.classList.toggle('on',x.id==='last'+TAB));
   drawTab();
 });
-pollTickers(); setInterval(pollTickers, 4000);
+pollTickers(); setInterval(pollTickers, 1000);
 Object.keys(PAIR).forEach(s=>pollChart(s));
-setInterval(function(){Object.keys(PAIR).forEach(pollChart)}, 60000);
+setInterval(function(){Object.keys(PAIR).forEach(pollChart)}, 20000);
 refreshSig(); setInterval(refreshSig, 60000);
 load(); setInterval(load, 60000);
 </script>
