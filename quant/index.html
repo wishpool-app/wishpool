@@ -273,15 +273,19 @@ const GATE_DIRECT = "https://api.gateio.ws/api/v4/futures/usdt";
 let SNAP = null, SNAP_AT = 0;
 const LIVE_GATE = "https://quant.hzjiance.cn/market";
 const LIVE_GATE2 = "https://quant-engine.489443129.workers.dev/market";
-let DATA_SRC = "—", DATA_AT = 0;
+let DATA_SRC = "—", DATA_AT = 0, LIVE_FAIL = 0, LIVE_OFF_UNTIL = 0, POLLING = false;
 async function gateGet(path){
   // 优先 1 秒级实时中转；不通再退回同源 market.json（保底），最后直连 gate.io
   if(path === '/tickers?type=tickers'){
-    for(const base of [LIVE_GATE, LIVE_GATE2]){
-      try{
-        const rs = await jget(base + path.replace(/^\/(tickers|kline)/, ""));
-        if(rs && rs.length === Object.keys(PAIR).length && rs[0][0]){ DATA_SRC = "实时·1秒"; DATA_AT = Date.now(); return rs; }
-      }catch(e){}
+    if(Date.now() >= LIVE_OFF_UNTIL){
+      for(const base of [LIVE_GATE, LIVE_GATE2]){
+        try{
+          const rs = await jget(base + path.replace(/^\/(tickers|kline)/, ""));
+          if(rs && rs.length === Object.keys(PAIR).length && rs[0][0]){ LIVE_FAIL = 0; DATA_SRC = "实时·1秒"; DATA_AT = Date.now(); return rs; }
+        }catch(e){}
+      }
+      LIVE_FAIL++;
+      if(LIVE_FAIL >= 2) LIVE_OFF_UNTIL = Date.now() + 60000; // 实时源不通时熔断60秒，直接走同源快照
     }
     try{
       const m = (SNAP && Date.now()-SNAP_AT < 15000) ? SNAP : await jget('./market.json?v=' + Date.now());
@@ -363,6 +367,8 @@ function updateFloat(sym, price){
   }
 }
 async function pollTickers(){
+  if(POLLING) return;
+  POLLING = true;
   try{
     const rs = await gateGet("/tickers?type=tickers");
     rs.forEach((arr,i)=>{ const t=arr[0]; paint(Object.keys(PAIR)[i], +t.last, +t.change_percentage, +t.funding_rate_indicative); });
@@ -370,6 +376,7 @@ async function pollTickers(){
     const t = new Date().toLocaleTimeString('zh-CN',{hour12:false});
     document.getElementById('livePill').textContent = DATA_SRC + ' · ' + t;
   }catch(e){ document.getElementById('livePill').textContent = '重连中…'; }
+  finally{ POLLING = false; }
 }
 /* ---------- 实时走势 ---------- */
 function drawSeries(cv, closes){
