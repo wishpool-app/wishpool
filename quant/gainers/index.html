@@ -137,7 +137,7 @@ function render(g,src){
     hits.innerHTML='<div class="empty"><b>当前无 ≥50% 的合约</b><small>已扫描 '+g.total+' 个 USDT 永续，等待异动出现</small></div>';
   } else {
     hits.innerHTML=g.hits.map((x,i)=>{
-      const pos=g.low24<g.high24?Math.max(0,Math.min(100,(x.last-g.low24)/(g.high24-g.low24)*100)):50;
+      const pos=x.low24<x.high24?Math.max(0,Math.min(100,(x.last-x.low24)/(x.high24-x.low24)*100)):50;
       return '<div class="card"><div class="crow"><div class="cl"><div class="rk">'+(i+1)+'</div>'+
         '<div class="sym">'+esc(x.sym)+'<small>USDT 永续</small></div></div>'+
         '<div class="chg">+'+x.chg+'%</div></div>'+
