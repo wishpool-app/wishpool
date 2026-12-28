@@ -272,13 +272,12 @@ const GATE_DIRECT = "https://api.gateio.ws/api/v4/futures/usdt";
 // 统一走 Cloudflare 中转（手机/国内直连 gate.io 常不通），失败再退回直连
 let SNAP = null, SNAP_AT = 0;
 const LIVE_GATE = "https://quant.hzjiance.cn/market";
-const LIVE_GATE2 = "https://quant-engine.489443129.workers.dev/market";
 let DATA_SRC = "—", DATA_AT = 0, LIVE_FAIL = 0, LIVE_OFF_UNTIL = 0, POLLING = false;
 async function gateGet(path){
   // 优先 1 秒级实时中转；不通再退回同源 market.json（保底），最后直连 gate.io
   if(path === '/tickers?type=tickers'){
     if(Date.now() >= LIVE_OFF_UNTIL){
-      for(const base of [LIVE_GATE, LIVE_GATE2]){
+      for(const base of [LIVE_GATE]){
         try{
           const rs = await jget(base + path.replace(/^\/(tickers|kline)/, ""));
           if(rs && rs.length === Object.keys(PAIR).length && rs[0][0]){ LIVE_FAIL = 0; DATA_SRC = "实时·1秒"; DATA_AT = Date.now(); return rs; }
