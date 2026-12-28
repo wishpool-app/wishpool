@@ -162,6 +162,13 @@ td.r{text-align:right}
 .gate .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
 .gate .bar i.done{background:linear-gradient(90deg,var(--down),#2ee6a8)}
 .empty{font-size:12px;color:var(--dim);padding:12px 0}
+.rr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rr:last-child{border-bottom:none}
+.rr .rn{font-size:13px;font-weight:700;flex:1}
+.rr .rn small{color:var(--dim2);font-weight:400;font-size:9px;margin-left:3px}
+.rr .rp{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.rr .rc{font-family:var(--mono);font-size:15px;font-weight:800;color:var(--up);min-width:74px;text-align:right}
+.radarMore{display:block;text-align:center;font-size:11px;color:var(--gold);text-decoration:none;padding-top:9px;margin-top:2px;border-top:1px solid var(--line)}
 footer{margin-top:20px;font-size:10px;color:var(--dim2);line-height:1.8;padding:0 4px}
 </style>
 </head>
@@ -216,6 +223,11 @@ footer{margin-top:20px;font-size:10px;color:var(--dim2);line-height:1.8;padding:
   </div>
 </div>
 
+<div class="card" style="margin-bottom:14px">
+  <h2><span class="tt">🚀 涨幅雷达 <span style="font-size:10px;color:var(--dim2);font-weight:400">全量 USDT 永续 · ≥50%</span></span><b id="radarUpd">扫描中…</b></h2>
+  <div id="radarRows"><div class="empty">读取全量合约…</div></div>
+  <a href="./gainers/" class="radarMore">查看完整榜单与每日报备 →</a>
+</div>
 <div class="card" style="margin-bottom:14px">
   <h2><span class="tt">资产总览</span><b id="ovUpd">读取中…</b></h2>
   <div class="ov">
@@ -365,6 +377,41 @@ function updateFloat(sym, price){
     if(re){ re.textContent = (r>=0?'+':'') + r.toFixed(1) + '%'; re.className = 'ret ' + (r>0.005 ? 'pos-up' : (r<-0.005 ? 'pos-down' : '')); }
   }
 }
+/* ---------- 涨幅雷达小板块：全量 USDT 永续 ≥50% ---------- */
+let RADAR_OFF=0, RADAR_FAIL=0, RADAR_BUSY=false, RADAR_KEY='';
+function rpx(v){
+  if(v>=1000) return v.toLocaleString('en-US',{maximumFractionDigits:2});
+  if(v>=1) return v.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+  if(v>=0.01) return v.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
+  return v.toPrecision(4);
+}
+function resc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function pollRadar(){
+  if(RADAR_BUSY) return;
+  RADAR_BUSY=true;
+  try{
+    let g=null;
+    if(Date.now()>=RADAR_OFF){
+      try{ g=await jget('https://quant.hzjiance.cn/gainers'); RADAR_FAIL=0; }
+      catch(e){ if(++RADAR_FAIL>=2) RADAR_OFF=Date.now()+60000; }
+    }
+    if(!g){ try{ g=await jget('./gainers.json?v='+Date.now()); }catch(e){} }
+    if(!g || !g.total) return;
+    document.getElementById('radarUpd').textContent='监测 '+g.total+' 个 · '+new Date(g.at).toLocaleTimeString('zh-CN',{hour12:false});
+    const key=g.at+'|'+g.hits.length+'|'+g.watch.length;
+    if(key===RADAR_KEY) return;
+    RADAR_KEY=key;
+    const box=document.getElementById('radarRows');
+    if(!g.hits.length){
+      box.innerHTML='<div class="empty">当前无 ≥50% 的合约 · 30~50% 观察区 '+g.watch.length+' 个</div>';
+      return;
+    }
+    box.innerHTML=g.hits.slice(0,6).map(x=>
+      '<div class="rr"><div class="rn">'+resc(x.sym)+'<small>USDT</small></div>'+
+      '<div class="rp">'+rpx(x.last)+'</div><div class="rc">+'+x.chg+'%</div></div>'
+    ).join('');
+  }catch(e){} finally{ RADAR_BUSY=false; }
+}
 async function pollTickers(){
   if(POLLING) return;
   POLLING = true;
@@ -372,6 +419,7 @@ async function pollTickers(){
     const rs = await gateGet("/tickers?type=tickers");
     rs.forEach((arr,i)=>{ const t=arr[0]; paint(Object.keys(PAIR)[i], +t.last, +t.change_percentage, +t.funding_rate_indicative); });
     updateOverviewLive();
+    pollRadar();
     const t = new Date().toLocaleTimeString('zh-CN',{hour12:false});
     document.getElementById('livePill').textContent = DATA_SRC + ' · ' + t;
   }catch(e){ document.getElementById('livePill').textContent = '重连中…'; }
